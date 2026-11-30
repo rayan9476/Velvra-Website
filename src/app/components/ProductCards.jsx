@@ -1,7 +1,10 @@
 "use client";
-import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useDispatch, useSelector } from "react-redux";
+import { toggleWish } from "../redux/features/ProductCardsSlice";
+import { addItem } from "../redux/features/CartSlice";
+import { setIsCartOpen } from "../redux/features/CartContextSlice";
 
 export default function ProductCards({
   image,
@@ -10,16 +13,30 @@ export default function ProductCards({
   id,
   className,
   infoget = true,
+  category,
+  subcategory,
+  brand,
 }) {
-  const [isWished, setIsWished] = useState(false);
+  const dispatch = useDispatch();
+
+  const { isWished } = useSelector((state) => state.productCards);
+  const wished = !!isWished[id];
   const router = useRouter();
 
-  const handleProductsbyname = (id) => {
-    const params = new URLSearchParams({
-      id,
-    });
-
-    router.push(`/products/${params}`);
+  const handleQuickAdd = (e) => {
+    e.stopPropagation();
+    dispatch(
+      addItem({
+        id,
+        name,
+        price,
+        image,
+        product_id: id,
+        brand: brand || "VELVRA",
+        qty: 1, size: "M", color: "#111111",
+      }),
+    );
+    dispatch(setIsCartOpen(true));
   };
 
   return (
@@ -53,7 +70,7 @@ export default function ProductCards({
           <button
             onClick={(e) => {
               e.stopPropagation();
-              setIsWished((p) => !p);
+              dispatch(toggleWish(id));
             }}
             className="absolute top-3 right-3 cursor-pointer
             w-8 h-8 md:w-9 md:h-9
@@ -63,8 +80,8 @@ export default function ProductCards({
             translate-y-2 group-hover:translate-y-0
             transition-all duration-300
             hover:bg-white"
-            aria-label={isWished ? "Remove from wishlist" : "Add to wishlist"}
-            aria-pressed={isWished}
+            aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
+            aria-pressed={wished}
           >
             <svg
               width="16"
@@ -80,8 +97,8 @@ export default function ProductCards({
                  2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09
                  C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5
                  c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-                fill={isWished ? "#DD8560" : "none"}
-                stroke={isWished ? "#DD8560" : "#333333"}
+                fill={wished ? "#DD8560" : "none"}
+                stroke={wished ? "#DD8560" : "#333333"}
                 strokeWidth="1.5"
               />
             </svg>
@@ -94,6 +111,8 @@ export default function ProductCards({
             aria-hidden="true"
           >
             <button
+              onClick={handleQuickAdd}
+              type="button"
               className="w-full py-3 cursor-pointer
               bg-[#333333] hover:bg-[#DD8560]
               text-white text-[11px] md:text-[12px] lg:text-[13px]

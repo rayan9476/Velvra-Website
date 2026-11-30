@@ -4,8 +4,9 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { CardIcon } from "./icons/PaymentCardSwiperIcons";
+import PaymentCardSwiperDropdownMenu from "./PaymentCardSwiperDropdownMenu";
 
-function PaymentCardSwiper({ savedCards, setActiveCard }) {
+function PaymentCardSwiper({ savedCards }) {
   return (
     <>
       <div className="just-for-you   mb-8 md:mb-10 -mx-4 md:-mx-10 lg:-mx-20 xl:-mx-36 2xl:-mx-56">
@@ -37,12 +38,11 @@ function PaymentCardSwiper({ savedCards, setActiveCard }) {
           }}
           spaceBetween={16}
           loop={true}
-          grabCursor
+          // grabCursor
           initialSlide={2}
           centeredSlides
           slidesPerView="auto"
           slideToClickedSlide
-          onSlideChange={(s) => setActiveCard(s.activeIndex)}
           className="payment-swiper !pb-10 lg:!pb-12 2xl:!pb-14 3xl:!pb-16 "
           aria-label="payment card carousel !h-auto  "
         >
@@ -55,12 +55,16 @@ function PaymentCardSwiper({ savedCards, setActiveCard }) {
               <div
                 className={`w-full h-[190px] md:h-[240px] lg:h-[280px] xl:h-[320px] 2xl:h-[360px] 3xl:h-[420px] aspect-[3/1]    bg-gradient-to-br ${card.bg} rounded-2xl p-5 md:p-6 lg:p-8  flex flex-col justify-between overflow-hidden`}
               >
+                <div className="absolute top-2 right-0 z-10">
+                  <PaymentCardSwiperDropdownMenu card={card.id} />
+                </div>
+
                 {/* Decorative circles */}
-                <div className="absolute -right-8 -top-8 w-32 h-32 md:w-40 md:h-40 rounded-full bg-white/5" />
-                <div className="absolute -right-4 top-8 w-20 h-20 md:w-28 md:h-28 rounded-full bg-white/5" />
+                <div className="absolute  -right-8 -top-8 w-32 h-32 md:w-40 md:h-40 rounded-full bg-white/5" />
+                <div className="absolute  -right-4 top-8 w-20 h-20 md:w-28 md:h-28 rounded-full bg-white/5" />
 
                 {/* Card Icon Top Right */}
-                <div className="flex justify-end relative z-10">
+                <div className="flex justify-end relative z-0">
                   <CardIcon type={card.type} />
                 </div>
 

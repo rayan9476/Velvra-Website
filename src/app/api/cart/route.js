@@ -15,13 +15,14 @@ export async function GET() {
       );
     }
     const decoded = result;
-    console.log("decoded.id", decoded.id);
 
     // Get cart items with product details
     const [cartItems] = await db.query(
       `SELECT 
         cart.id,
         cart.quantity,
+        cart.size,
+        cart.color,
         products.id as product_id,
         products.name,
         products.price,
@@ -71,8 +72,8 @@ export async function POST(request) {
 
     const userId = result.id;
 
-    // get productId and quantity
-    const { productId, quantity } = await request.json();
+    // get productId, quantity, size, color
+    const { productId, quantity, size = "M", color = "#111111" } = await request.json();
 
     // check if productId and quantity are provided
     if (!productId || quantity == null) {
@@ -82,14 +83,22 @@ export async function POST(request) {
       );
     }
 
-    // if item already exists in cart then update quantity otherwise insert new item
-    await db.query(
-      `INSERT INTO cart (user_id, product_id, quantity)
-   VALUES (?, ?, ?)
-   ON DUPLICATE KEY UPDATE 
-   quantity = quantity + VALUES(quantity)`,
-      [userId, productId, quantity],
+    const [existing] = await db.query(
+      "SELECT id, quantity FROM cart WHERE user_id = ? AND product_id = ? AND (size = ? OR (size IS NULL AND ? IS NULL)) AND (color = ? OR (color IS NULL AND ? IS NULL))",
+      [userId, productId, size, size, color, color],
     );
+
+    if (existing.length > 0) {
+      await db.query("UPDATE cart SET quantity = quantity + ? WHERE id = ?", [
+        quantity,
+        existing[0].id,
+      ]);
+    } else {
+      await db.query(
+        "INSERT INTO cart (user_id, product_id, quantity, size, color) VALUES (?, ?, ?, ?, ?)",
+        [userId, productId, quantity, size, color],
+      );
+    }
 
     return NextResponse.json(
       { message: "Item added to cart" },
@@ -160,7 +169,6 @@ export async function DELETE(request) {
     const userId = result.id;
 
     const { productId } = await request.json();
-    console.log("productId", productId);
     if (!productId) {
       return NextResponse.json(
         { message: "ProductId required" },

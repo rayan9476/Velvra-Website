@@ -4,6 +4,7 @@ import {
   MdRadioButtonChecked,
   MdRadioButtonUnchecked,
 } from "react-icons/md";
+import { useDispatch } from "react-redux";
 function AddressCard({
   addr,
   addresses,
@@ -12,6 +13,8 @@ function AddressCard({
   setSelectedAddress,
   handleEdit,
 }) {
+  const dispatch = useDispatch();
+
   return (
     <>
       <div
@@ -19,7 +22,7 @@ function AddressCard({
         tabIndex={0}
         aria-label={`Select address for ${addr.name}`}
         className="flex items-start justify-between cursor-pointer"
-        onClick={() => setSelectedAddress(addr.id)}
+        onClick={() => dispatch(setSelectedAddress(addr.id))}
       >
         <div className="flex-1">
           <p className="font-[Tenor_Sans] font-normal text-[#1A1A1A] text-[15px] md:text-[16px] lg:text-[17px] mb-1">
@@ -50,6 +53,7 @@ function AddressCard({
             aria-label={`Edit address for ${addr.name}`}
             onClick={(e) => {
               e.stopPropagation();
+
               handleEdit(addr);
             }}
             className="text-[#AAAAAA] hover:text-[#DD8560] transition-colors duration-200 cursor-pointer"
@@ -63,11 +67,17 @@ function AddressCard({
               type="button"
               aria-label={`Delete address for ${addr.name}`}
               onClick={(e) => {
-                e.stopPropagation(); // prevent selecting address on delete
-                setAddresses((prev) => prev.filter((a) => a.id !== addr.id));
+                e.stopPropagation();
+
+                dispatch(
+                  setAddresses(addresses.filter((a) => a.id !== addr.id)),
+                );
+
                 if (selectedAddress === addr.id) {
-                  setSelectedAddress(
-                    addresses.find((a) => a.id !== addr.id)?.id,
+                  dispatch(
+                    setSelectedAddress(
+                      addresses.find((a) => a.id !== addr.id)?.id,
+                    ),
                   );
                 }
               }}

@@ -1,3 +1,4 @@
+import { useDispatch } from "react-redux";
 import { AddNewAddressIcon } from "./icons/AddressIcons";
 function AddNewAddress({
   showAddForm,
@@ -7,6 +8,7 @@ function AddNewAddress({
   handleAddAddress,
   Card,
 }) {
+  const dispatch = useDispatch();
   return (
     <>
       <button
@@ -18,7 +20,7 @@ function AddNewAddress({
             ? "Close shipping address form"
             : "Open shipping address form"
         }
-        onClick={() => setShowAddForm(!showAddForm)}
+        onClick={() => dispatch(setShowAddForm(!showAddForm))}
         className="w-full"
       >
         <Card className="flex items-center justify-between hover:bg-[#F0F0F0] transition-colors duration-200 cursor-pointer">
@@ -62,10 +64,12 @@ function AddNewAddress({
                     }
                     value={newAddress[key] || ""}
                     onChange={(e) =>
-                      setNewAddress((prev) => ({
-                        ...prev,
-                        [key]: e.target.value,
-                      }))
+                      dispatch(
+                        setNewAddress({
+                          ...newAddress,
+                          [key]: e.target.value,
+                        }),
+                      )
                     }
                     className="font-[Tenor_Sans] font-normal w-full bg-transparent text-[#555555] text-[14px] md:text-[15px] lg:text-[16px] xl:text-[17px] 2xl:text-[18px] 3xl:text-[19px] placeholder-[#AAAAAA] outline-none tracking-wide"
                   />
@@ -93,11 +97,14 @@ function AddNewAddress({
                           : undefined
                   }
                   value={newAddress[key] || ""}
+                  placeholder={label}
                   onChange={(e) =>
-                    setNewAddress((prev) => ({
-                      ...prev,
-                      [key]: e.target.value,
-                    }))
+                    dispatch(
+                      setNewAddress({
+                        ...newAddress,
+                        [key]: e.target.value,
+                      }),
+                    )
                   }
                   className="font-[Tenor_Sans] font-normal w-full bg-transparent text-[#555555] text-[14px] md:text-[15px] lg:text-[16px] xl:text-[17px] 2xl:text-[18px] 3xl:text-[19px] placeholder-[#AAAAAA] outline-none tracking-wide"
                 />
@@ -118,14 +125,17 @@ function AddNewAddress({
                 type="button"
                 aria-label="Cancel shipping address form"
                 onClick={() => {
-                  setShowAddForm(false);
-                  setNewAddress({
-                    firstName: "",
-                    lastName: "",
-                    street: "",
-                    city: "",
-                    phone: "",
-                  });
+                  dispatch(setShowAddForm(false));
+
+                  dispatch(
+                    setNewAddress({
+                      firstName: "",
+                      lastName: "",
+                      street: "",
+                      city: "",
+                      phone: "",
+                    }),
+                  );
                 }}
                 className="flex-1 border border-[#111111] hover:bg-[#111111] cursor-pointer  transition-all duration-300 text-[#111111] hover:text-white font-[Tenor_Sans] font-normal text-[14px] md:text-[15px] lg:text-[16px] xl:text-[17px] 2xl:text-[18px] 3xl:text-[19px] tracking-[3px] uppercase py-3 hover:border-[#111111] transition-colors duration-200"
               >

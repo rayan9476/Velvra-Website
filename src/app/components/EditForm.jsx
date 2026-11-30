@@ -1,3 +1,5 @@
+import { useDispatch } from "react-redux";
+
 function EditForm({
   addr,
   editForm,
@@ -5,6 +7,8 @@ function EditForm({
   handleSaveEdit,
   setEditingId,
 }) {
+  const dispatch = useDispatch();
+
   return (
     <>
       <div className="flex flex-col gap-3">
@@ -28,11 +32,19 @@ function EditForm({
                   autoComplete={key}
                   placeholder={key === "firstName" ? "First name" : "Last name"}
                   value={editForm[key] || ""}
+                  // onChange={(e) =>
+                  //   setEditForm((prev) => ({
+                  //     ...prev,
+                  //     [key]: e.target.value,
+                  //   }))
+                  // }
                   onChange={(e) =>
-                    setEditForm((prev) => ({
-                      ...prev,
-                      [key]: e.target.value,
-                    }))
+                    dispatch(
+                      setEditForm({
+                        ...editForm,
+                        [key]: e.target.value,
+                      }),
+                    )
                   }
                   className="font-[Tenor_Sans] font-normal w-full bg-transparent text-[#555555] text-[14px] md:text-[15px] lg:text-[16px] xl:text-[17px] 2xl:text-[18px] 3xl:text-[19px] placeholder-[#AAAAAA] outline-none tracking-wide"
                 />
@@ -60,11 +72,20 @@ function EditForm({
                 autoComplete={auto}
                 placeholder={label}
                 value={editForm[key] || ""}
+                // onChange={(e) =>
+                //   setEditForm((prev) => ({
+                //     ...prev,
+                //     [key]: e.target.value,
+                //   }))
+                // }
+
                 onChange={(e) =>
-                  setEditForm((prev) => ({
-                    ...prev,
-                    [key]: e.target.value,
-                  }))
+                  dispatch(
+                    setEditForm({
+                      ...editForm,
+                      [key]: e.target.value,
+                    }),
+                  )
                 }
                 className="font-[Tenor_Sans] font-normal w-full bg-transparent text-[#555555] text-[14px] md:text-[15px] lg:text-[16px] xl:text-[17px] 2xl:text-[18px] 3xl:text-[19px] placeholder-[#AAAAAA] outline-none tracking-wide"
               />
@@ -83,7 +104,8 @@ function EditForm({
           <button
             type="button"
             aria-label="Cancel address editing"
-            onClick={() => setEditingId(null)}
+            // onClick={() => setEditingId(null)}
+            onClick={() => dispatch(setEditingId(null))}
             className="flex-1 border border-[#111111] hover:bg-[#111111] cursor-pointer  transition-all duration-300 text-[#111111] hover:text-white font-[Tenor_Sans] font-normal text-[14px] md:text-[15px] lg:text-[16px] xl:text-[17px] 2xl:text-[18px] 3xl:text-[19px] tracking-[3px] uppercase py-3 hover:border-[#111111] transition-colors duration-200"
           >
             Cancel

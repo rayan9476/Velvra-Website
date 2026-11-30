@@ -13,10 +13,12 @@ import {
   setOffset,
   setHasMore,
   setError,
+  setLastFetched,
   setLoading,
   setLoadMore,
   setActive,
 } from "../redux/features/blogsSlice";
+import RevealUp from "./RevealUp";
 
 // const blogs = [
 //   {
@@ -141,8 +143,16 @@ export default function BlogSection() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const { blogsdata, offset, hasMore, loadMore, active, loading, error } =
-    useSelector((state) => state.blogs);
+  const {
+    blogsdata,
+    offset,
+    hasMore,
+    loadMore,
+    active,
+    lastFetched,
+    loading,
+    error,
+  } = useSelector((state) => state.blogs);
 
   const buttonRef = useRef(null);
 
@@ -157,6 +167,15 @@ export default function BlogSection() {
 
     const loadBlogs = async () => {
       try {
+        const now = Date.now();
+        if (
+          blogsdata.length > 0 &&
+          lastFetched &&
+          now - lastFetched < 5 * 60 * 1000
+        ) {
+          return;
+        }
+
         dispatch(setLoading());
         const totalblogs = await fetchBlogs(14, 0);
         const blogs = await fetchBlogs(offsetFromUrl, 0);
@@ -164,6 +183,8 @@ export default function BlogSection() {
         dispatch(setBlogsData(blogs));
         dispatch(setOffset(offsetFromUrl));
         dispatch(setHasMore(blogs.length < totalblogs.length));
+
+        dispatch(setLastFetched(now));
       } catch (err) {
         dispatch(
           setError(err.response?.data?.message || "Something went wrong"),
@@ -198,18 +219,21 @@ export default function BlogSection() {
       role="region"
       className="h-full px-2.5 md:px-4 lg:px-5  pb-8 md:pb-16 lg:pb-20 xl:pb-24 2xl:pb-28 3xl:pb-32  pt-4 md:pt-5 lg:pt-6 xl:pt-7 2xl:pt-8 3xl:pt-10 font-[Tenor_Sans] font-normal"
     >
-      <SectionHeading title={"Blog"} id={"blog-section-heading"} />
+      <RevealUp>
+        <SectionHeading title={"Blog"} id={"blog-section-heading"} />
 
-      <CategoryTabs active={active} setActive={setActive} />
+        <CategoryTabs active={active} setActive={setActive} />
+      </RevealUp>
 
       <Blog blogs={blogsdata} active={active} />
 
-      <div className="w-full flex items-center justify-center pt-8 md:pt-12 lg:pt-16 xl:pt-20 2xl:pt-24 3xl:pt-28">
-        {!hasMore ? (
-          <button
-            type="button"
-            aria-label="No more blogs to load"
-            className={`
+      <RevealUp>
+        <div className="w-full flex items-center justify-center pt-8 md:pt-12 lg:pt-16 xl:pt-20 2xl:pt-24 3xl:pt-28">
+          {!hasMore ? (
+            <button
+              type="button"
+              aria-label="No more blogs to load"
+              className={`
        flex items-center justify-between gap-[0.5rem] md:gap-[0.7rem] lg:gap-[0.9rem] xl:gap-[1.1rem] 2xl:gap-[1.3rem] 3xl:gap-[1.5rem]
       bg-transparent text-black border border-gray-300
         px-4 md:px-6 lg:px-8
@@ -222,23 +246,23 @@ export default function BlogSection() {
                       hover:bg-[#EDEDED] hover:text-gray-500 hover:border hover:border-gray-300
  
       `}
-          >
-            <span> No more blogs to load</span>
-            <FiCheck />
-          </button>
-        ) : (
-          <button
-            ref={buttonRef}
-            type="button"
-            aria-label={
-              loadMore ? "Collapse blog list" : "Load more blog posts"
-            }
-            aria-expanded={loadMore}
-            onClick={() => {
-              dispatch(setLoadMore(!loadMore));
-              LoadMore();
-            }}
-            className={`
+            >
+              <span> No more blogs to load</span>
+              <FiCheck />
+            </button>
+          ) : (
+            <button
+              ref={buttonRef}
+              type="button"
+              aria-label={
+                loadMore ? "Collapse blog list" : "Load more blog posts"
+              }
+              aria-expanded={loadMore}
+              onClick={() => {
+                dispatch(setLoadMore(!loadMore));
+                LoadMore();
+              }}
+              className={`
        flex items-center justify-between gap-[0.5rem] md:gap-[0.7rem] lg:gap-[0.9rem] xl:gap-[1.1rem] 2xl:gap-[1.3rem] 3xl:gap-[1.5rem]
       bg-transparent text-black border border-gray-300
         px-4 md:px-6 lg:px-8
@@ -257,22 +281,26 @@ export default function BlogSection() {
                       hover:bg-[#EDEDED] hover:text-gray-500 hover:border hover:border-gray-300
  
       `}
-          >
-            <span>Load more</span>
-            <svg
-              className="md:h-[28px]  md:w-[28px] lg:h-[32px] lg:w-[32px] xl:h-[36px] xl:w-[36px] 2xl:h-[40px] 2xl:w-[40px] 3xl:h-[44px] 3xl:w-[44px]"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
             >
-              <path d="M12 3V21" stroke={loadMore ? "#6B7280" : "#333333"} />
-              <path d="M3 12L21 12" stroke={loadMore ? "#6B7280" : "#333333"} />
-            </svg>
-          </button>
-        )}
-      </div>
+              <span>Load more</span>
+              <svg
+                className="md:h-[28px]  md:w-[28px] lg:h-[32px] lg:w-[32px] xl:h-[36px] xl:w-[36px] 2xl:h-[40px] 2xl:w-[40px] 3xl:h-[44px] 3xl:w-[44px]"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M12 3V21" stroke={loadMore ? "#6B7280" : "#333333"} />
+                <path
+                  d="M3 12L21 12"
+                  stroke={loadMore ? "#6B7280" : "#333333"}
+                />
+              </svg>
+            </button>
+          )}
+        </div>
+      </RevealUp>
     </section>
   );
 }

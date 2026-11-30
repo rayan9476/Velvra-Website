@@ -58,12 +58,9 @@ function NavbarMenuListItems() {
     params.set("gender", gender);
     params.set("category", category);
     params.set("subcategory", item);
-    console.log("new urlkkk", page);
 
     params.delete("page");
     dispatch(setPage(1));
-
-    console.log("new url", params.toString());
 
     router.push(`/products?${params.toString()}`);
   };

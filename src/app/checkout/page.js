@@ -5,42 +5,21 @@ import CartFooter from "../components/CartFooter";
 import PromoCode from "../components/PromoCode";
 import Delivery from "../components/Delivery";
 import SectionHeading from "../components/SectionHeading";
-import { fetchOrders, cancelOrder } from "../lib/services";
+import { fetchCart, updateCartItem, removeCartItem } from "../lib/services";
 import { useDispatch, useSelector } from "react-redux";
-
+import { setItems } from "../redux/features/CartSlice";
 import {
   setCart,
-  setError,
-  setLoading,
   setPromoOpen,
   setPromoCode,
   setPromoApplied,
   setPromoError,
 } from "../redux/features/CheckoutSlice";
 
-const initialCart = [
-  {
-    id: 1,
-    brand: "VELVRA",
-    name: "Luxury Boucle Knit Cardigan Black",
-    price: 120,
-    qty: 1,
-    image:
-      "https://images.unsplash.com/photo-1548624313-0396a54c3b9d?w=300&q=80",
-  },
-  {
-    id: 2,
-    brand: "VELVRA",
-    name: "Silk Draped Midi Dress",
-    price: 180,
-    qty: 1,
-    image:
-      "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=300&q=80",
-  },
-];
-
 export default function CheckoutPage() {
   const dispatch = useDispatch();
+
+  const { items: cartItems } = useSelector((state) => state.cart);
 
   const {
     cart,
@@ -48,86 +27,96 @@ export default function CheckoutPage() {
     promoCode,
     promoApplied,
     promoError,
-    isLoading,
-    error,
   } = useSelector((state) => state.checkout);
 
-  const updateQty = (id, delta) => {
-    dispatch(
-      setCart(
-        cart
-          .map((item) =>
-            item.id === id
-              ? {
-                  ...item,
-                  qty: item.qty + delta,
-                }
-              : item,
-          )
-          .filter((item) => item.qty > 0),
-      ),
+  // Sync Redux cart items to checkout cart if available
+  useEffect(() => {
+    if (cartItems && cartItems.length > 0) {
+      dispatch(setCart(cartItems));
+    } else {
+      const loadCart = async () => {
+        try {
+          const data = await fetchCart();
+          if (data?.cartItems?.length > 0) {
+            const mapped = data.cartItems.map((o) => ({
+              id: o.id,
+              brand: "VELVRA",
+              name: o.name,
+              price: Number(o.price),
+              qty: Number(o.quantity),
+              image: o.image,
+              product_id: o.product_id,
+              size: o.size || 'M',
+              color: o.color || '#111111',
+            }));
+            dispatch(setCart(mapped));
+            dispatch(setItems(mapped));
+          }
+        } catch {
+          // Keep current state
+        }
+      };
+      loadCart();
+    }
+  }, [cartItems, dispatch]);
+
+  const activeCart = cart && cart.length > 0 ? cart : cartItems || [];
+
+  const updateQty = async (id, delta) => {
+    const item = activeCart.find(
+      (i) => String(i.id) === String(id) || String(i.product_id) === String(id),
     );
+    if (!item) return;
+    const newQty = item.qty + delta;
+    try {
+      await updateCartItem(item.product_id || item.id, newQty);
+    } catch {}
+    const updated = activeCart
+      .map((i) =>
+        String(i.id) === String(id) || (!i.id && String(i.product_id) === String(id))
+          ? { ...i, qty: i.qty + delta }
+          : i,
+      )
+      .filter((i) => i.qty > 0);
+    dispatch(setCart(updated));
+    dispatch(setItems(updated));
   };
 
-  const removeItem = (id) => {
-    cancelOrder(id);
-
-    dispatch(setCart(cart.filter((i) => i.id !== id)));
+  const removeItem = async (id) => {
+    try {
+      await removeCartItem(id);
+    } catch {}
+    const updated = activeCart.filter((i) => String(i.id) !== String(id));
+    dispatch(setCart(updated));
+    dispatch(setItems(updated));
   };
 
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const subtotal = activeCart.reduce(
+    (sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1),
+    0,
+  );
   const discount = promoApplied ? subtotal * 0.1 : 0;
   const delivery = 0;
   const total = subtotal - discount + delivery;
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        dispatch(setLoading());
-        const data = await fetchOrders(true);
-
-        const mapped = data.map((o) => ({
-          id: o.id,
-          brand: "VELVRA",
-          name: o.items[0]?.name,
-          price: o.items[0]?.price,
-          qty: o.items[0]?.quantity,
-          image: o.items[0]?.image,
-        }));
-
-        dispatch(setCart(mapped));
-      } catch (err) {
-        dispatch(setError("Error loading orders:", err));
-      }
-    };
-
-    load();
-  }, []);
-
-  if (isLoading) return <p>Loading...</p>;
-  if (error) return <p>{error}</p>;
-
   return (
     <div
-      className={`bg-white relative ${cart.length === 0 ? "h-screen" : "min-h-screen"} overflow-x-hidden flex flex-col  pt-4 md:pt-5 lg:pt-6 xl:pt-7 2xl:pt-8 3xl:pt-10  `}
+      className={`bg-white relative ${activeCart.length === 0 ? "h-screen" : "min-h-screen"} overflow-x-hidden flex flex-col  pt-4 md:pt-5 lg:pt-6 xl:pt-7 2xl:pt-8 3xl:pt-10  `}
     >
       {/* Main Content */}
-
-      {/* Heading */}
-
-      <SectionHeading title={"  checkout"} />
+      <SectionHeading title={"checkout"} />
 
       {/* Cart Items */}
       <CartContent
-        isEmpty={cart.length === 0}
-        items={cart}
+        isEmpty={activeCart.length === 0}
+        items={activeCart}
         removeItem={removeItem}
         updateQty={updateQty}
         emptyText="Your checkout is empty."
         className="overflow-none"
       />
-      {/* Promo Code */}
 
+      {/* Promo Code */}
       <PromoCode
         promoOpen={promoOpen}
         setPromoOpen={setPromoOpen}
@@ -155,16 +144,16 @@ export default function CheckoutPage() {
       )}
 
       {/* FIXED BOTTOM — EST. TOTAL + CHECKOUT */}
-
       <CartFooter
-        isEmpty={cart.length === 0}
+        isEmpty={activeCart.length === 0}
         subtotal={total}
-        setIsCartOpen={null} // No cart toggle on checkout page
+        setIsCartOpen={null}
         subtotalText={"Est. Total"}
         emptyTextbtn={"Continue Shopping"}
-        notemptyTextbtn={" Checkout"}
-        shippingText={false} // Hide shipping text on checkout page
+        notemptyTextbtn={"Checkout"}
+        shippingText={false}
         className="relative pt-0 bg-white"
+        link={"/checkout/address"}
       />
     </div>
   );

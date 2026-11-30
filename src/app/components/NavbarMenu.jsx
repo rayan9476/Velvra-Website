@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import menuData from "../data/NavbarMenuData";
 import NavbarMenuFooter from "./NavbarMenuFooter";
 import useMenuSlideAnimation from "../hooks/useMenuSlideAnimation";
@@ -10,16 +10,24 @@ import {
 } from "./icons/NavbarMenuIcons";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "next/navigation";
+import { useDispatch, useSelector } from "react-redux";
+import { setIsMenuOpen } from "../redux/features/NavbarSlice";
 
-function NavbarMenu({ isMenuOpen, setIsMenuOpen }) {
+function NavbarMenu() {
   const [isActiveItem, setisActiveItem] = useState("Women");
   const itemRefs = useRef({});
   const [openItem, setOpenItem] = useState(null);
+
+  const dispatch = useDispatch();
+
+  const { isMenuOpen } = useSelector((state) => state.navbar);
+
   const toggle = (title) => {
     setOpenItem(openItem === title ? null : title);
   };
   // get menu based on active tab
   const currentMenu = menuData[isActiveItem] || menuData["Women"];
+
   const menuRef = useRef(null);
   // Custom hook to handle slide animation start here
   useMenuSlideAnimation(isMenuOpen, menuRef, "left");
@@ -29,18 +37,13 @@ function NavbarMenu({ isMenuOpen, setIsMenuOpen }) {
   const router = useRouter();
 
   const handleMenuItemClick = (gender, category, item) => {
-    // const params = new URLSearchParams({
-    //   gender: gender,
-    //   category: category,
-    //   subcategory: item,
-    // });
-
     const params = new URLSearchParams(searchParams.toString());
 
     params.set("gender", gender);
     params.set("category", category);
     params.set("subcategory", item);
 
+    dispatch(setIsMenuOpen(false));
     router.push(`/products?${params.toString()}`);
   };
 
@@ -56,7 +59,7 @@ function NavbarMenu({ isMenuOpen, setIsMenuOpen }) {
         <div className="close_icon relative top-[0.8rem]    left-[0.2rem]  md:left-[0.6rem] lg:top-[1.1rem]">
           <button
             type="button"
-            onClick={() => setIsMenuOpen(false)}
+            onClick={() => dispatch(setIsMenuOpen(false))}
             aria-label="Close menu"
             className="cursor-pointer "
           >
@@ -118,6 +121,7 @@ function NavbarMenu({ isMenuOpen, setIsMenuOpen }) {
                     <span
                       onClick={(e) => {
                         e.stopPropagation();
+                        dispatch(setIsMenuOpen(false));
                         router.push(
                           `/products?gender=${isActiveItem}&category=${menu.title}`,
                         );

@@ -1,5 +1,7 @@
 import AccordionItem from "./AccordionItem";
 import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { addItem } from "../redux/features/CartSlice";
 import {
   ArrowUpBoxIcon,
   AddToBasketButton,
@@ -10,20 +12,46 @@ import {
   careIcons,
 } from "./icons/ProductsIcons";
 import { useCart } from "@/app/components/contexts/CartContext";
+
 function ProductDetailSection({ product }) {
-  const [selectedColor, setSelectedColor] = useState(product.colors[0]);
-  const [selectedSize, setSelectedSize] = useState("S");
+  const defaultColors = product?.colors && product.colors.length > 0 ? product.colors : ["#111111"];
+  const defaultSizes = product?.sizes && product.sizes.length > 0 ? product.sizes : ["S", "M", "L", "XL"];
+
+  const [selectedColor, setSelectedColor] = useState(defaultColors[0]);
+  const [selectedSize, setSelectedSize] = useState(defaultSizes[0]);
   const [wishlist, setWishlist] = useState(false);
 
-  const { setIsCartOpen } = useCart();
+  const dispatch = useDispatch();
+  const { openCart, setIsCartOpen } = useCart();
+
   const handleAddToCart = async () => {
     try {
-      const { addToCart } = await import("@/app/lib/services");
-      await addToCart(product.id, 1);
+      const productImage =
+        (product.images && product.images[0]) || product.image || "";
 
-      setIsCartOpen(true);
+      dispatch(
+        addItem({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          image: productImage,
+          brand: product.brand || "VELVRA",
+          product_id: product.id,
+          qty: 1,
+          color: selectedColor, size: selectedSize,
+        }),
+      );
+
+      if (openCart) {
+        openCart();
+      } else if (setIsCartOpen) {
+        setIsCartOpen(true);
+      }
+
+      const { addToCart } = await import("@/app/lib/services");
+      await addToCart(product.id, 1, selectedSize, selectedColor);
     } catch (err) {
-      console.error("Add to cart error:", err);
+      console.log("Cart add handled:", err?.message || err);
     }
   };
 
@@ -32,9 +60,9 @@ function ProductDetailSection({ product }) {
       <div className="w-full lg:w-[45%] xl:w-[50%] px-4 md:px-0 pt-5 md:pt-6 lg:pt-0">
         <div className="flex items-center justify-between mb-1">
           <span className="font-[Tenor_Sans] font-normal text-[#C9A84C] text-[13px] md:text-[14px] lg:text-[15px] xl:text-[16px] 2xl:text-[17px] 3xl:text-[18px] tracking-[3px] uppercase">
-            {product.brand}
+            {product.brand || "VELVRA"}
           </span>
-          <button>
+          <button type="button" aria-label="Share">
             <ArrowUpBoxIcon />
           </button>
         </div>
@@ -55,7 +83,7 @@ function ProductDetailSection({ product }) {
             Color
           </p>
           <div className="flex items-center gap-3">
-            {product.colors.map((color) => (
+            {defaultColors.map((color) => (
               <button
                 key={color}
                 onClick={() => setSelectedColor(color)}
@@ -75,7 +103,7 @@ function ProductDetailSection({ product }) {
             Size
           </p>
           <div className="flex items-center gap-2 md:gap-3">
-            {product.sizes.map((size) => (
+            {defaultSizes.map((size) => (
               <button
                 key={size}
                 onClick={() => setSelectedSize(size)}
@@ -115,7 +143,7 @@ function ProductDetailSection({ product }) {
             Materials
           </p>
           <p className="font-[Tenor_Sans] font-normal text-[#777777]  text-[13px] md:text-[14px] lg:text-[15px] xl:text-[16px] 2xl:text-[17px] 3xl:text-[18px]  leading-relaxed">
-            {product.materials}
+            {product.materials || "Each piece is crafted with the finest materials sourced ethically from trusted suppliers."}
           </p>
         </div>
 
@@ -124,10 +152,9 @@ function ProductDetailSection({ product }) {
             Care
           </p>
           <p className="font-[Tenor_Sans] font-normal text-[#777777]  text-[13px] md:text-[14px] lg:text-[15px] xl:text-[16px] 2xl:text-[17px] 3xl:text-[18px] leading-relaxed mb-4">
-            {product.care}
+            {product.care || "To keep your garments in top condition, handle with care and follow the garment instruction label."}
           </p>
           <div className="flex flex-col gap-2">
-            {/* {product.careIcons.map((c, i) => ( */}
             {careIcons.map((c, i) => (
               <div key={i} className="flex items-center gap-3">
                 <span className="text-[#777777] text-[14px] w-5 text-center">

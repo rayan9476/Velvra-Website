@@ -5,18 +5,10 @@ const bodoni = Bodoni_Moda({
 });
 
 function CollectionHeader({ title, subtitle }) {
-  const [headerVisible, setHeaderVisible] = useState(false);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setHeaderVisible(true), 100);
-    return () => clearTimeout(timer);
-  }, []);
   return (
     <div
       aria-live="polite"
-      className={` pt-8 md:pt-12 lg:pt-16 pb-6 md:pb-8 lg:pb-10 text-center transition-all duration-700 ${
-        headerVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-6"
-      }`}
+      className={` pt-8 md:pt-12 lg:pt-16 pb-6 md:pb-8 lg:pb-10 text-center transition-all duration-700 `}
     >
       <h1
         className={`${bodoni.className}  italic leading-none mb-1 md:mb-2`}

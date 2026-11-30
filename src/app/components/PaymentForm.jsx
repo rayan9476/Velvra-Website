@@ -1,7 +1,11 @@
 "use client";
+import { useDispatch } from "react-redux";
 import PaymentInputField from "./PaymentInputField";
+import { updateFormField } from "../redux/features/PaymentMethodSlice";
 
 function PaymentForm({ errors, form, setForm }) {
+  const dispatch = useDispatch();
+
   const update = (key) => (e) => {
     let val = e.target.value;
     if (key === "number")
@@ -13,7 +17,13 @@ function PaymentForm({ errors, form, setForm }) {
     if (key === "expMonth" || key === "expDate")
       val = val.replace(/\D/g, "").slice(0, 2);
     if (key === "cvv") val = val.replace(/\D/g, "").slice(0, 4);
-    setForm((prev) => ({ ...prev, [key]: val }));
+    // setForm((prev) => ({ ...prev, [key]: val }));
+    dispatch(
+      updateFormField({
+        field: key,
+        value: val,
+      }),
+    );
   };
 
   return (
@@ -70,6 +80,20 @@ function PaymentForm({ errors, form, setForm }) {
               placeholder="Exp Date"
               value={form.expDate}
               onChange={update("expDate")}
+              type="text"
+            />
+            {errors.expDate && (
+              <p className="font-[Tenor_Sans] font-normal text-red-400 text-[11px] mt-1">
+                Required
+              </p>
+            )}
+          </div>
+
+          <div className="flex-1">
+            <PaymentInputField
+              placeholder="Card Type"
+              value={form.type}
+              onChange={update("type")}
               type="text"
             />
             {errors.expDate && (

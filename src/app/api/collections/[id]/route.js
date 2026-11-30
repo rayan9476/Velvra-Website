@@ -23,9 +23,18 @@ export async function GET(request, { params }) {
       [id],
     );
 
+    const [slideImages] = await db.query(
+      "SELECT image FROM collection_images WHERE collection_id = ?",
+      [id],
+    );
+
     return NextResponse.json(
       {
-        collection: collections[0],
+        // collection: collections[0],
+        collection: {
+          ...collections[0],
+          slideImages: slideImages.map((img) => img.image),
+        },
         products,
       },
       { status: 200 },

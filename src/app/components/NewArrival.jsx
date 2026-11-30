@@ -1,8 +1,12 @@
 "use client";
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import DividerSVG from "./DividerSVG";
 import ProductCards from "./ProductCards";
 import { DiamondIcon, RightArrowIcon } from "./icons/NewArrivalIcons";
+import { useDispatch, useSelector } from "react-redux";
+import { setisActiveItem } from "../redux/features/NewArrivalSlice";
+import Link from "next/link";
+import { useProducts } from "../hooks/useProducts";
 
 const products = [
   {
@@ -75,13 +79,62 @@ const products = [
 ];
 
 function NewArrival() {
-  const [isActiveItem, setisActiveItem] = useState("All");
+  const dispatch = useDispatch();
+
+  const { products, isLoading, error } = useProducts();
+
+  const { isActiveItem } = useSelector((state) => state.newArrival);
+
   const itemRefs = useRef({});
+
+  // useEffect(() => {
+  //   const load = async () => {
+  //     const now = Date.now();
+
+  //     if (
+  //       newArrivalProducts.length > 0 &&
+  //       lastFetched &&
+  //       now - lastFetched < 5 * 60 * 1000
+  //     ) {
+  //       return;
+  //     }
+
+  //     dispatch(setLoading());
+  //     const data = await fetchProducts();
+
+  //     const formattedProducts = data.slice(0, 8).map((product) => ({
+  //       id: product.id,
+  //       image: product.image,
+  //       name: product.name,
+  //       price: product.price,
+  //       category: product.category,
+  //       subcategory: product.subcategory,
+  //     }));
+
+  //     dispatch(setnewArrivalProducts(formattedProducts));
+
+  //     dispatch(setLastFetched(now));
+  //   };
+
+  //   load();
+  // }, []);
+
+  const newArrivalProducts = products.slice(0, 8).map((product) => ({
+    id: product.id,
+    image: product.image,
+    name: product.name,
+    price: product.price,
+    category: product.category,
+    subcategory: product.subcategory,
+  }));
 
   const filtered =
     !isActiveItem || isActiveItem === "All"
-      ? products
-      : products.filter((p) => p.category === isActiveItem);
+      ? newArrivalProducts
+      : newArrivalProducts.filter((p) => p.subcategory === isActiveItem);
+
+  if (isLoading) return <h1>..laoding</h1>;
+  if (error) return <h1>something went wrong</h1>;
 
   return (
     <>
@@ -105,7 +158,7 @@ function NewArrival() {
           {["All", "Apparel", "Dress", "Tshirt", "Bag"].map((item, i) => (
             <li
               key={i}
-              onClick={() => setisActiveItem(item)}
+              onClick={() => dispatch(setisActiveItem(item))}
               ref={(el) => (itemRefs.current[item] = el)}
               role="tab"
               aria-selected={isActiveItem === item}
@@ -160,15 +213,17 @@ function NewArrival() {
           className="flex items-center justify-center  w-full  md:pt-4  2xl:pt-8 3xl:pt-12  pb-12 md:pb-16  lg:pb-20 xl:pb-24 2xl:pb-28"
           aria-label="Explore more products"
         >
-          <span
-            className="block flex items-center justify-center  gap-2.5    text-[18px] md:text-[20px] lg:text-[24px] xl:text-[30px] 2xl:text-[34px] 3xl:text-[38px] font-[Tenor_Sans] font-normal text-[#333333] hover:text-black    transition-transform duration-700 ease-in-out
+          <Link href={"/products"}>
+            <span
+              className="block flex items-center justify-center  gap-2.5    text-[18px] md:text-[20px] lg:text-[24px] xl:text-[30px] 2xl:text-[34px] 3xl:text-[38px] font-[Tenor_Sans] font-normal text-[#333333] hover:text-black    transition-transform duration-700 ease-in-out
         hover:scale-105 cursor-pointer hover:scale-105 origin-left
   leading-none"
-            role="button"
-            aria-label="Explore more products"
-          >
-            Explore More <RightArrowIcon />
-          </span>
+              role="button"
+              aria-label="Explore more products"
+            >
+              Explore More <RightArrowIcon />
+            </span>
+          </Link>
         </div>
 
         <DividerSVG className="w-[10rem]  lg:w-[12rem] xl:w-[14rem] 2xl:w-[16rem] 3xl:w-[18rem]" />

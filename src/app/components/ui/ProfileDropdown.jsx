@@ -5,11 +5,14 @@ import {
   LogOutIcon,
   SettingsIcon,
   UserPenIcon,
+  PackageIcon,
 } from "lucide-react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
+import { useDispatch, useSelector } from "react-redux";
+import { logoutUser } from "@/app/lib/services";
+import { clearUser } from "@/app/redux/features/authSlice";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-
 import { Button } from "@/components/ui/button";
 
 import {
@@ -17,66 +20,91 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
 export function ProfileDropdown() {
-  const profileMenuItems = [
+  const router = useRouter();
+  const pathname = usePathname();
+  const dispatch = useDispatch();
+
+  const { user } = useSelector((state) => state.auth);
+  const isAdmin = pathname.startsWith("/admin");
+
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+    } catch {
+      // ignore
+    }
+    dispatch(clearUser());
+    if (isAdmin) {
+      router.push("/admin/signin");
+    } else {
+      router.push("/login");
+    }
+  };
+
+  const displayName = user?.name || (isAdmin ? "Admin" : "User");
+  const displayEmail = user?.email || "";
+  const initials = displayName
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => word[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase() || "U";
+
+  const adminMenuItems = [
     {
       id: 1,
       label: "Edit Profile",
       icon: UserPenIcon,
+      onClick: () => router.push("?tab=profile"),
     },
     {
       id: 2,
       label: "Account Settings",
       icon: SettingsIcon,
+      onClick: () => router.push("?tab=profile"),
     },
     {
       id: 3,
       label: "Support",
       icon: CircleHelpIcon,
+      onClick: () => router.push("?tab=profile"),
+    },
+    {
+      id: 4,
+      label: "My Orders",
+      icon: PackageIcon,
+      onClick: () => router.push("/account/orders"),
     },
   ];
 
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const storeMenuItems = [
+    {
+      id: 1,
+      label: "My Orders",
+      icon: PackageIcon,
+      onClick: () => router.push("/account/orders"),
+    },
+  ];
 
-  const admin = {
-    name: "Rayyan Khan",
-    image: "",
-  };
+  const menuItems = isAdmin ? adminMenuItems : storeMenuItems;
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
           variant="none"
           size="icon"
-          className="relative cursor-pointer  dropdown-toggle flex items-center justify-center   border border-gray-200 rounded-full  h-11 w-11  dark:border-gray-800     
-     outline-none
-    ring-0
-    focus:outline-none
-    focus:ring-0
-    focus-visible:outline-none
-    focus-visible:ring-0
-    focus-visible:ring-offset-0"
+          className="relative cursor-pointer dropdown-toggle flex items-center justify-center border border-gray-200 rounded-full h-10 w-10 md:h-11 md:w-11 dark:border-gray-800 outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
         >
-          <Avatar className={"h-full w-full bg-white dark:bg-gray-900"}>
-            <AvatarImage
-              src={admin?.image || ""}
-              alt={admin?.name || "Admin"}
-            />
-
-            <AvatarFallback>
-              {admin?.name
-                ? admin.name
-                    .split(" ")
-                    .map((word) => word[0])
-                    .join("")
-                    .slice(0, 2)
-                    .toUpperCase()
-                : "AD"}
+          <Avatar className="h-full w-full bg-white dark:bg-gray-900">
+            <AvatarImage src="" alt={displayName} />
+            <AvatarFallback className="font-[Tenor_Sans] font-medium text-xs md:text-sm text-gray-700 dark:text-gray-200">
+              {initials}
             </AvatarFallback>
           </Avatar>
         </Button>
@@ -84,34 +112,30 @@ export function ProfileDropdown() {
 
       <DropdownMenuContent
         align="end"
-        className="w-60 xl:w-76 dark:bg-[#1a2231]"
+        className="w-56 md:w-60 xl:w-72 bg-white dark:bg-[#1a2231] shadow-lg border border-gray-200 dark:border-gray-800"
       >
-        <div className="px-3 py-3 ">
-          <h4
-            className=" font-medium          text-[12px] md:text-[14px] lg:text-[16px] xl:text-[18px] 2xl:text-[20px] 3xl:text-[22px] dark:text-white text-gray-700
-"
-          >
-            Rayyan
+        <div className="px-3.5 py-3 border-b border-gray-100 dark:border-[#1d2939]">
+          <h4 className="font-medium text-sm md:text-base dark:text-white text-gray-800 truncate">
+            {displayName}
           </h4>
-
-          <p className=" text-[10px] md:text-[12px] lg:text-[14px] xl:text-[16px] 2xl:text-[18px] 3xl:text-[20px] dark:text-gray-400  text-gray-500">
-            rayyan@gmail.com
-          </p>
+          {displayEmail && (
+            <p className="text-xs md:text-sm text-gray-500 dark:text-gray-400 truncate">
+              {displayEmail}
+            </p>
+          )}
         </div>
 
-        <DropdownMenuGroup className="border-b dark:border-[#1d2939] border-gray-200">
-          {profileMenuItems.map((item) => {
+        <DropdownMenuGroup className="border-b dark:border-[#1d2939] border-gray-100">
+          {menuItems.map((item) => {
             const Icon = item.icon;
-
             return (
               <DropdownMenuItem
                 key={item.id}
-                onClick={() => router.push(`?tab=profile`)}
-                className="cursor-pointer   dark:hover:bg-white/5 py-2 md:py-3 xl:py-4 2xl:py-5 3xl:py-6  "
+                onClick={item.onClick}
+                className="cursor-pointer dark:hover:bg-white/5 hover:bg-gray-50 py-2.5 px-3"
               >
-                <Icon className="mr-2 !h-4 !w-4 md:!h-5 md:!w-5     xl:!h-6 xl:!w-6 2xl:!h-7 2xl:!w-7  shrink-0 dark:text-white text-gray-700 " />
-
-                <span className="font-semibold text-[12px] md:text-[13px] lg:text-[14px] xl:text-[15px] 2xl:text-[16px] 3xl:text-[17px] dark:text-white text-gray-700">
+                <Icon className="mr-2.5 !h-4 !w-4 md:!h-5 md:!w-5 shrink-0 dark:text-white text-gray-700" />
+                <span className="font-normal text-xs md:text-sm dark:text-white text-gray-700">
                   {item.label}
                 </span>
               </DropdownMenuItem>
@@ -120,13 +144,11 @@ export function ProfileDropdown() {
         </DropdownMenuGroup>
 
         <DropdownMenuItem
-          onClick={() => router.push("/admin/signin")}
-          className={
-            "    cursor-pointer font-semibold   dark:text-white text-[#344054] dark:hover:bg-white/5 py-2 md:py-3 xl:py-4 2xl:py-5 3xl:py-6   text-[12px] md:text-[13px] lg:text-[14px] xl:text-[15px] 2xl:text-[16px] 3xl:text-[17px]"
-          }
+          onClick={handleLogout}
+          className="cursor-pointer font-medium text-red-600 dark:text-red-400 dark:hover:bg-white/5 hover:bg-gray-50 py-2.5 px-3 text-xs md:text-sm"
         >
-          <LogOutIcon className=" mr-2 !h-4 !w-4 md:!h-5 md:!w-5     xl:!h-6 xl:!w-6 shrink-0  " />
-          Sign Out
+          <LogOutIcon className="mr-2.5 !h-4 !w-4 md:!h-5 md:!w-5 shrink-0" />
+          Logout
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -5,50 +5,36 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect } from "react";
 import { fetchCollections } from "@/app/lib/services";
 import { useDispatch, useSelector } from "react-redux";
 import {
   setSlides,
+  setLastFetched,
   setError,
   setLoading,
 } from "../redux/features/HeroCarouselSlice";
 
-// const slides = [
-//   {
-//     id: 1,
-//     image:
-//       "https://images.unsplash.com/photo-1659522761084-79196b64abe4?q=80&w=770&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-//     title: "New Collection",
-//     subtitle: "Elegance Redefined.",
-//     cta: "Shop Now",
-//   },
-//   {
-//     id: 2,
-//     image:
-//       "https://images.unsplash.com/photo-1666635228066-b2638dbe6503?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-//     title: "Summer Edit",
-//     subtitle: "Luxury in Every Thread.",
-//     cta: "Explore Now",
-//   },
-//   {
-//     id: 3,
-//     image:
-//       "https://images.unsplash.com/photo-1666635213698-0ea75f64e79c?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-//     title: "Exclusive Pieces",
-//     subtitle: "Dress Beyond Ordinary.",
-//     cta: "Discover More",
-//   },
-// ];
-
 export default function HeroCarousel() {
   const dispatch = useDispatch();
 
-  const { slides, loading, error } = useSelector((state) => state.hero);
+  const { slides, lastFetched, loading, error } = useSelector(
+    (state) => state.hero,
+  );
 
   useEffect(() => {
     const load = async () => {
       try {
+        const now = Date.now();
+        if (
+          slides.length > 0 &&
+          lastFetched &&
+          now - lastFetched < 5 * 60 * 1000
+        ) {
+          return;
+        }
+
         dispatch(setLoading());
         const collections = await fetchCollections();
         // Map collections to slides format
@@ -62,6 +48,8 @@ export default function HeroCarousel() {
         }));
 
         dispatch(setSlides(mapped));
+
+        dispatch(setLastFetched(now));
       } catch (err) {
         dispatch(
           setError(err.response?.data?.message || "Something went wrong"),
@@ -122,12 +110,18 @@ export default function HeroCarousel() {
                     {slide.subtitle}
                   </p>
 
-                  <button
-                    className="font-satoshi bg-[#C9A84C] cursor-pointer hover:bg-[#b8963f] text-black text-sm sm:text-base xl:text-lg 2xl:text-2xl 3xl:text-3xl font-semibold px-6 sm:px-8 py-3 sm:py-4 3xl:py-6 tracking-widest uppercase transition-all duration-300 hover:scale-105"
-                    aria-label={slide.cta}
+                  <Link
+                    href={slide.collectionId ? `/collections/${slide.collectionId}` : "/products"}
+                    className="inline-block"
                   >
-                    {slide.cta}
-                  </button>
+                    <button
+                      className="font-satoshi bg-[#C9A84C] cursor-pointer hover:bg-[#b8963f] text-black text-sm sm:text-base xl:text-lg 2xl:text-2xl 3xl:text-3xl font-semibold px-6 sm:px-8 py-3 sm:py-4 3xl:py-6 tracking-widest uppercase transition-all duration-300 hover:scale-105"
+                      aria-label={slide.cta}
+                      type="button"
+                    >
+                      {slide.cta}
+                    </button>
+                  </Link>
                 </div>
               </div>
             </div>

@@ -1,15 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
 import { Bodoni_Moda } from "next/font/google";
 import CollectionItem from "../components/CollectionItem";
 import CollectionHeader from "../components/CollectionHeader";
-import { fetchCollections } from "@/app/lib/services";
-import { useDispatch, useSelector } from "react-redux";
-import {
-  setCollections,
-  setError,
-  setLoading,
-} from "../redux/features/CollectionsSlice";
+import { useCollections } from "../hooks/useCollections";
+import RevealUp from "../components/RevealUp";
 
 const bodoni = Bodoni_Moda({
   subsets: ["latin"],
@@ -60,35 +54,7 @@ const bodoni = Bodoni_Moda({
 // ];
 
 export default function Collections() {
-  const dispatch = useDispatch();
-
-  const { collections, loading, error } = useSelector(
-    (state) => state.collections,
-  );
-
-  useEffect(() => {
-    const load = async () => {
-      try {
-        dispatch(setLoading());
-        const data = await fetchCollections();
-
-        // Map DB data to your collections format
-        const mapped = data.map((c) => ({
-          id: c.id,
-          number: c.number,
-          title: c.title,
-          image: c.image,
-          accent: c.accent,
-          accentNumber: c.accent_number,
-        }));
-
-        dispatch(setCollections(mapped));
-      } catch (err) {
-        dispatch(setError("Error loading collections:", err));
-      }
-    };
-    load();
-  }, []);
+  const { collections, loading, error } = useCollections();
 
   if (loading) return <p>Loading...</p>;
   if (error) return <p>{error}</p>;
@@ -96,7 +62,9 @@ export default function Collections() {
   return (
     <div className="bg-[#0A0A0A] min-h-screen  px-2.5 md:px-4 lg:px-5  pt-4 md:pt-5 lg:pt-6 xl:pt-7 2xl:pt-8 3xl:pt-10  ">
       <div className="content">
-        <CollectionHeader title={"Velvra"} subtitle={"Collection"} />
+        <RevealUp>
+          <CollectionHeader title={"Velvra"} subtitle={"Collection"} />
+        </RevealUp>
 
         <div className="flex flex-col gap-0">
           {collections.map((item, index) => (

@@ -1,5 +1,4 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { act } from "react";
 
 export const checkoutSlice = createSlice({
   name: "checkout",

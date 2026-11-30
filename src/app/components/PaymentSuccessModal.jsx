@@ -1,35 +1,40 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useTopToBottomModalAnimation } from "../hooks/useTopTuBottomModelAnimation";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import PaymentSuccessModalContent from "./PaymentSuccessModalContent";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  setShowError,
+  setSubmitted,
+} from "../redux/features/PaymentSuccessModalSlice";
 
 export default function PaymentSuccessModal({
   isOpen,
   onClose,
   paymentId = "15263541",
+  title = "Payment Success",
+  message = "Your payment was success",
+  idLabel = "Payment ID",
 }) {
-  const router = useRouter();
-  const [selectedRating, setSelectedRating] = useState(null);
-  const [submitted, setSubmitted] = useState(false);
-  const [showError, setShowError] = useState(false);
+  const dispatch = useDispatch();
+
+  const { selectedRating } = useSelector((state) => state.paymentSuccessModal);
+
   const containerRef = useRef(null);
 
   const handleSubmit = () => {
     if (!selectedRating) {
-      setShowError(true);
+      dispatch(setShowError(true));
       return;
     }
-    setSubmitted(true);
+    dispatch(setSubmitted(true));
     setTimeout(() => {
       onClose?.();
-      router.push("/");
     }, 1200);
   };
 
   const handleBackToHome = () => {
     onClose?.();
-    router.push("/");
   };
 
   const { closeModal } = useTopToBottomModalAnimation({
@@ -45,7 +50,7 @@ export default function PaymentSuccessModal({
       role="dialog"
       aria-modal="true"
       aria-label="Payment success modal"
-      className="  fixed inset-0 z-50 flex items-center justify-center px-4 md:px-8"
+      className="fixed inset-0 z-50 flex items-center justify-center px-4 md:px-8"
     >
       {/* Backdrop */}
       <div
@@ -54,17 +59,15 @@ export default function PaymentSuccessModal({
         aria-hidden="true"
       />
 
-      {/* Modal */}
-
+      {/* Modal Content */}
       <PaymentSuccessModalContent
         closeModal={closeModal}
         paymentId={paymentId}
-        selectedRating={selectedRating}
-        setSelectedRating={setSelectedRating}
-        showError={showError}
-        submitted={submitted}
         handleSubmit={handleSubmit}
         handleBackToHome={handleBackToHome}
+        title={title}
+        message={message}
+        idLabel={idLabel}
       />
     </div>
   );

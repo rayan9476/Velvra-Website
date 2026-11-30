@@ -9,6 +9,9 @@ export const collectionDetailSlice = createSlice({
       products: [],
       relatedCollections: [],
     },
+    // activeImg: null,
+    activeImages: null,
+    activeIndex: 0,
     isLoading: true,
     error: null,
   },
@@ -28,6 +31,11 @@ export const collectionDetailSlice = createSlice({
       state.error = null;
     },
 
+    setActiveCollectionImg(state, action) {
+      state.activeImages = action.payload;
+      state.activeIndex = action.payload?.index ?? 0;
+    },
+
     setLoading(state) {
       state.isLoading = true;
       state.error = null;
@@ -40,7 +48,12 @@ export const collectionDetailSlice = createSlice({
   },
 });
 
-export const { setWishlist, setCollection, setLoading, setError } =
-  collectionDetailSlice.actions;
+export const {
+  setWishlist,
+  setCollection,
+  setActiveCollectionImg,
+  setLoading,
+  setError,
+} = collectionDetailSlice.actions;
 
 export default collectionDetailSlice.reducer;

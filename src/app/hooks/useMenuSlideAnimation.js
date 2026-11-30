@@ -28,6 +28,8 @@ export default function useMenuSlideAnimation(
   }, [isOpen, ref]);
 
   useLayoutEffect(() => {
+    if (window.innerWidth > 1023) return;
+
     if (!isOpen) return;
     const scrollY = window.scrollY;
 

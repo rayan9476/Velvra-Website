@@ -4,7 +4,8 @@ export const productDetailSlice = createSlice({
   name: "productDetail",
 
   initialState: {
-    activeImg: null,
+    activeImages: null,
+    activeIndex: 0,
     product: [],
     related: [],
     isLoading: true,
@@ -13,7 +14,8 @@ export const productDetailSlice = createSlice({
 
   reducers: {
     setActiveImg(state, action) {
-      state.activeImg = action.payload;
+      state.activeImages = action.payload;
+      state.activeIndex = action.payload?.index ?? 0;
     },
 
     setProducts(state, action) {

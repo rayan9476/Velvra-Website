@@ -54,13 +54,29 @@ function CartContent({
                     <p className="text-[12px] md:text-[14px] lg:text-[16px] xl:text-[18px] 2xl:text-[20px] 3xl:text-[22px] text-[#555555] tracking-wide mt-1 leading-snug">
                       {item.name}
                     </p>
+
+                    {(item.size || item.color) && (
+                      <div className="flex items-center gap-3 mt-1.5 text-[11px] md:text-[13px] text-[#777777] tracking-wider uppercase">
+                        {item.size && <span>Size: {item.size}</span>}
+                        {item.color && (
+                          <span className="flex items-center gap-1.5">
+                            Color:
+                            <span
+                              className="inline-block w-3.5 h-3.5 rounded-full border border-gray-300"
+                              style={{ backgroundColor: item.color }}
+                              title={item.color}
+                            />
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-between mt-3">
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
-                        onClick={() => updateQty(item.id, -1)}
+                        onClick={() => updateQty(item.id || item.product_id, -1)}
                         aria-label="Decrease quantity"
                         className="w-5 h-5 flex items-center justify-center text-[#333333] cursor-pointer
                                hover:text-[#DD8560] transition-colors duration-200"
@@ -74,7 +90,7 @@ function CartContent({
 
                       <button
                         type="button"
-                        onClick={() => updateQty(item.id, 1)}
+                        onClick={() => updateQty(item.id || item.product_id, 1)}
                         aria-label="Increase quantity"
                         className="w-5 h-5 flex items-center justify-center text-[#333333]
                                hover:text-[#DD8560] transition-colors duration-200 cursor-pointer"

@@ -172,6 +172,7 @@ body {
 
 @theme {
   --breakpoint-3xl: 120rem;
+  --breakpoint-4xl: 160rem;
 }
 
 input:-webkit-autofill,
@@ -219,9 +220,11 @@ input:-webkit-autofill:active {
   }
   .search_bar_container {
     width: 368px !important;
-    margin-inline: 0 !important;
+    margin-left: auto !important;
     top: 4.2rem !important;
-    right: 7.4rem !important;
+    /* right: 7.4rem !important; */
+    right: 8.4rem !important;
+    margin-inline: inherit;
   }
 
   @media (min-width: 1280px) {

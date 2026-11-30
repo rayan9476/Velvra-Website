@@ -4,34 +4,35 @@ import ProductCards from "./ProductCards";
 import Pagination from "./Pagination";
 import Sorting from "./Sorting";
 import FilterChip from "./FilterChip";
-import { fetchProducts } from "@/app/lib/services";
 import { useRouter } from "next/navigation";
 import { Skeleton } from "boneyard-js/react";
 import { useDispatch, useSelector } from "react-redux";
 import {
-  setProducts,
-  setError,
-  setLoading,
   setSort,
+  setdefaultGender,
+  setdefaultCategory,
+  setdefaultSubcategory,
 } from "../redux/features/ProductsSlice";
 import { useSearchParams, usePathname } from "next/navigation";
 import { SORT_OPTIONS } from "../data/ProductsData";
+import { useProducts } from "../hooks/useProducts";
 
 const PER_PAGE = 10;
 
-export default function ShopPage({
-  defaultGender,
-  setdefaultGender,
-  defaultCategory,
-  setdefaultCategory,
-  defaultSubcategory,
-  setdefaultSubcategory,
-}) {
+export default function ShopPage() {
   const dispatch = useDispatch();
 
-  const { sort, page, gridCols, products, isLoading, error } = useSelector(
-    (state) => state.products,
-  );
+  const {
+    sort,
+    page,
+    gridCols,
+    defaultGender,
+    defaultCategory,
+    defaultSubcategory,
+    searchQuery,
+  } = useSelector((state) => state.products);
+
+  const { products, isLoading, error } = useProducts();
 
   const searchParams = useSearchParams();
   const sorting = searchParams.get("sort");
@@ -49,7 +50,16 @@ export default function ShopPage({
     const cMatch =
       defaultCategory === "All apparel" || p.category === defaultCategory;
     const sMatch = !defaultSubcategory || p.subcategory === defaultSubcategory;
-    return gMatch && cMatch && sMatch;
+
+    // for search query filtering
+    const qMatch =
+      !searchQuery ||
+      p.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.category?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.brand?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.subcategory?.toLowerCase().includes(searchQuery.toLowerCase());
+
+    return gMatch && cMatch && sMatch && qMatch;
   });
 
   // sorting
@@ -75,32 +85,6 @@ export default function ShopPage({
     router.push(`/products?${params.toString()}`);
   };
 
-  useEffect(() => {
-    const loadProducts = async () => {
-      try {
-        const products = await fetchProducts();
-        const mapped = products.map((p) => ({
-          ...p,
-          gender:
-            p.category === "Women"
-              ? "Women"
-              : p.category === "Men"
-                ? "Men"
-                : p.category === "Kids"
-                  ? "Kids"
-                  : "Women", // default accessories/shoes/beauty to Women
-        }));
-
-        dispatch(setProducts(mapped));
-      } catch (err) {
-        setError(err.response?.data?.message || "Something went wrong");
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadProducts();
-  }, []);
-
   const pathname = usePathname();
 
   const removeParam = (key) => {
@@ -115,7 +99,7 @@ export default function ShopPage({
   if (error) return <p>{error}</p>;
 
   return (
-    <Skeleton name="main-div" loading={isLoading} error={error}>
+    <Skeleton name="main-div" loading={false} error={null}>
       <div
         role="main"
         aria-label="Apparel products page"
@@ -144,7 +128,7 @@ export default function ShopPage({
               <FilterChip
                 label={defaultGender}
                 onRemove={() => {
-                  setdefaultGender("");
+                  dispatch(setdefaultGender(""));
                   removeParam("gender");
                 }}
                 isTrue={true}
@@ -155,7 +139,7 @@ export default function ShopPage({
               <FilterChip
                 label={defaultCategory}
                 onRemove={() => {
-                  setdefaultCategory("All apparel");
+                  dispatch(setdefaultCategory("All apparel"));
                   removeParam("category");
                 }}
                 isTrue={true}
@@ -166,7 +150,7 @@ export default function ShopPage({
               <FilterChip
                 label="All apparel"
                 onRemove={() => {
-                  setdefaultCategory("All apparel");
+                  dispatch(setdefaultCategory("All apparel"));
 
                   removeParam("category");
                 }}
@@ -177,7 +161,7 @@ export default function ShopPage({
               <FilterChip
                 label={defaultSubcategory}
                 onRemove={() => {
-                  setdefaultSubcategory("");
+                  dispatch(setdefaultSubcategory(""));
                   removeParam("subcategory");
                 }}
               />

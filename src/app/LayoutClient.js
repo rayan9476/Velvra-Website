@@ -11,13 +11,22 @@ import { PersistGate } from "redux-persist/integration/react";
 export default function LayoutClient({ children }) {
   const pathname = usePathname();
 
+  const isV2OrStudio =
+    pathname?.startsWith("/v2") || pathname?.startsWith("/studio");
+
   const shouldHideFooter =
+    isV2OrStudio ||
     pathname === "/checkout" ||
+    pathname === "/checkout/address" ||
+    pathname === "/checkout/payment" ||
+    pathname === "/checkout/placeorder" ||
+    pathname === "/payment" ||
     pathname === "/admin" ||
     pathname === "/admin/signin" ||
     pathname === "/admin/signup";
 
   const shouldHideHeader =
+    isV2OrStudio ||
     pathname === "/admin" ||
     pathname === "/admin/signin" ||
     pathname === "/admin/signup";
@@ -34,7 +43,14 @@ export default function LayoutClient({ children }) {
                 </header>
               )}
 
-              <main className=" flex-1 flex-col items-center justify-center  mt-[60px] lg:mt-[70px] 2xl:mt-[80px] 3xl:mt-[90px]">
+              <main
+                className={
+                  isV2OrStudio
+                    ? "flex-1 flex-col"
+                    : " flex-1 flex-col items-center justify-center  mt-[60px] lg:mt-[70px] 2xl:mt-[80px] 3xl:mt-[90px]"
+                }
+              >
+                {/* <main className=" flex-1 flex-col items-center justify-center  mt-[34px] lg:mt-[44px]  2xl:mt-[54px] 3xl:mt-[64px]"> */}
                 {children}
               </main>
 

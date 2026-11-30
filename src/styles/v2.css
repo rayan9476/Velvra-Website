@@ -1,0 +1,1014 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
+
+/* ============================================================
+   Velvra v2 Luxury Minimal Design System — scoped under .v2
+   ============================================================ */
+
+/* ── Root font scaling for v2 storefront ──────────────────────
+   Scales the root font size ONLY when a .v2 element is present.
+   Old pages without .v2 remain at 100% (unmodified).
+   Scale steps:
+     < 1536px (96rem)  -> 100%    (16px)
+     >= 1536px (96rem) -> 106.25% (17px)
+     >= 1920px (120rem)-> 125%    (20px)
+     >= 2560px (160rem)-> 162.5%  (26px)
+     >= 3840px (240rem)-> 225%    (36px)
+   ──────────────────────────────────────────────────────────── */
+html:has(.v2) {
+  font-size: 100%;
+}
+@media (min-width: 96rem) {
+  html:has(.v2) {
+    font-size: 106.25%;
+  }
+}
+@media (min-width: 120rem) {
+  html:has(.v2) {
+    font-size: 125%;
+  }
+}
+@media (min-width: 160rem) {
+  html:has(.v2) {
+    font-size: 162.5%;
+  }
+}
+@media (min-width: 240rem) {
+  html:has(.v2) {
+    font-size: 225%;
+  }
+}
+
+/* ── Scroll-lock (mobile menu & cart drawer open) ───────────── */
+/* html.v2-scroll-locked,
+body.v2-scroll-locked {
+  overflow: hidden !important;
+  touch-action: none;
+  scrollbar-gutter: stable;
+} */
+
+/* ============================================================
+   .v2 ROOT — design tokens
+   ============================================================ */
+.v2 {
+  /* ── Font tokens: redefine Tenor Sans to Inter with modern sans fallbacks ── */
+  --font-tenor:
+    var(--font-inter-v2), "Segoe UI", system-ui, -apple-system, sans-serif;
+
+  /* ── Colour tokens ───────────────────────────────────────── */
+  --v2-bg: #f5f0e8;
+  --v2-fg: #141414; /* AA body text on #F5F0E8 (11.9:1) */
+  --v2-card: #ffffff;
+  --v2-card-fg: #141414;
+  --v2-muted: #ebe5dc;
+  --v2-muted-fg: #55504a; /* High contrast AA secondary text on #F5F0E8 */
+  --v2-border: #e2dbd0;
+  --v2-border-dark: #222222;
+
+  --image-bg: #ebe5dc;
+  --inverse: #141414;
+  --foreground: #141414;
+  --muted: #55504a;
+
+  /* Gold — dark surface (black footer, banner, dark overlays) */
+  --v2-gold: #c9a84c;
+  --v2-gold-hover: #b5953c;
+
+  /* Gold — light surfaces (links, text labels). Passes AA at 4.57:1 on #F5F0E8 */
+  --v2-gold-text: #8a6d1f;
+
+  --v2-radius: 2px;
+
+  /* ── Shared Page Top and Bottom Spacing ────────────────────
+     Exact reference values from shop & product:
+     pt-32 (8rem = 128px) scaling to sm:pt-36 (9rem = 144px)
+     pb-16 (4rem = 64px)
+     Scales with root font scaling across all screen sizes.
+     ──────────────────────────────────────────────────────── */
+  --v2-page-top: 8rem;
+  --v2-page-bottom: 4rem;
+}
+
+@media (min-width: 40rem) {
+  :root,
+  .v2 {
+    --v2-page-top: 9rem;
+  }
+}
+
+.v2-page-top {
+  padding-top: var(--v2-page-top);
+  padding-bottom: var(--v2-page-bottom);
+}
+
+@media (max-width: 47.99rem) {
+  html.v2-product-sticky-bar-active .v2-page-top {
+    padding-bottom: calc(var(--v2-page-bottom, 4rem) + 4.5rem + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+/* ── Root styles ────────────────────────────────────────────── */
+.v2 {
+  background-color: var(--v2-bg);
+  color: var(--v2-fg);
+  font-family: var(--font-tenor);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-padding-top: clamp(4.25rem, 6vw, 6rem);
+  overflow-x: clip;
+}
+
+/* ── Heading / body font families ──────────────────────────── */
+.v2 h1,
+.v2 h2,
+.v2 h3,
+.v2 h4,
+.v2 .font-heading {
+  font-family: var(--font-integralCF), "IntegralCF", sans-serif;
+  letter-spacing: 0.05em;
+}
+
+.v2 .font-body {
+  font-family: var(--font-tenor);
+}
+
+/* ============================================================
+   CONTAINER — width min(100%, 90rem), centered, clamp padding
+   ============================================================ */
+
+.v2-container {
+  width: min(100%, 90rem);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 3.5vw, 4.5rem);
+}
+
+/* ============================================================
+   FLUID TYPOGRAPHY — scalable with root font size
+   Minimum enforced: 12px labels, 15px body at 1× scale.
+   ============================================================ */
+
+.v2-hero-title {
+  font-size: clamp(2.25rem, calc(5vw + 1rem), 6.75rem);
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+}
+
+.v2-section-title {
+  font-size: clamp(1.5rem, calc(2.5vw + 0.5rem), 3.25rem);
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+}
+
+.v2-sub-title {
+  font-size: clamp(1.125rem, calc(1.2vw + 0.4rem), 1.875rem);
+  line-height: 1.3;
+}
+
+/* Body: min 15px (0.9375rem) → up to 18px (1.125rem) */
+.v2-body {
+  font-size: clamp(0.9375rem, calc(0.35vw + 0.78rem), 1.125rem);
+  line-height: 1.6;
+  font-weight: 400;
+  /* Keep readable line length under 75 characters */
+  max-width: 75ch;
+}
+
+/* Label: min 13px (0.8125rem) */
+.v2-label {
+  font-size: clamp(0.8125rem, calc(0.2vw + 0.72rem), 0.9375rem);
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
+
+/* ============================================================
+   SECTION SPACING
+   ============================================================ */
+.v2-section-spacing {
+  padding-top: clamp(4rem, 7vw, 9rem);
+  padding-bottom: clamp(4rem, 7vw, 9rem);
+}
+
+/* ============================================================
+   HERO GRADIENT SCRIMS
+   Top scrim: keeps white navbar links readable over bright hero images.
+   Bottom scrim: keeps hero headline text readable.
+   ============================================================ */
+.v2-hero-top-scrim {
+  position: absolute;
+  inset: 0;
+  /* 10rem top-to-transparent scrim for navbar readability */
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.45) 0rem,
+    rgba(0, 0, 0, 0.15) 6.25rem,
+    transparent 10rem
+  );
+  pointer-events: none;
+  z-index: 11; /* above slide images (z-10), below content (z-20) */
+}
+
+/* ============================================================
+   NAVBAR — hover underline animation
+   Applied via CSS classes (no gold color on hover)
+   ============================================================ */
+.v2-nav-link {
+  position: relative;
+  transition: opacity 200ms ease;
+}
+.v2-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 200ms ease;
+}
+.v2-nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* ============================================================
+   FOCUS RINGS & INPUT SYSTEM
+   High contrast keyboard focus on buttons/links, and one
+   unified soft focus ring on all form controls (no double ring).
+   ============================================================ */
+.v2 :focus-visible:not(input):not(textarea):not(select):not(.v2-field-input):not([role="combobox"]) {
+  outline: 2px solid var(--v2-fg);
+  outline-offset: 2px;
+}
+/* On dark surfaces (hero transparent mode) */
+.v2-transparent :focus-visible:not(input):not(textarea):not(select):not(.v2-field-input):not([role="combobox"]) {
+  outline-color: #ffffff;
+}
+
+/* ── All v2 inputs: text, email, password, tel, select, textarea, OTP boxes ── */
+.v2 input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not(.v2-footer-newsletter-input),
+.v2 textarea,
+.v2 select,
+.v2 .v2-field-input {
+  height: 3rem;
+  padding-inline: 1rem;
+  border: 1px solid #D9D2C7;
+  background-color: #ffffff;
+  color: var(--v2-fg, #141414);
+  border-radius: var(--v2-radius, 2px);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+/* ── Footer Newsletter Input: Dark variant independent of global light input styles ── */
+.v2 .v2-footer-newsletter-input,
+.v2 input.v2-footer-newsletter-input {
+  background-color: #1F1F1F !important;
+  border: 1px solid #4A4A4A !important;
+  color: #FAF8F5 !important;
+  height: 3rem !important;
+  padding-inline: 1rem 3.25rem !important;
+  border-radius: 2px !important;
+}
+.v2 .v2-footer-newsletter-input::placeholder,
+.v2 input.v2-footer-newsletter-input::placeholder {
+  color: #B8B2A8 !important;
+}
+.v2 .v2-footer-newsletter-input:focus,
+.v2 .v2-footer-newsletter-input:focus-visible,
+.v2 input.v2-footer-newsletter-input:focus,
+.v2 input.v2-footer-newsletter-input:focus-visible {
+  outline: none !important;
+  border-color: #FAF8F5 !important;
+  box-shadow: 0 0 0 3px rgba(250, 248, 245, 0.15) !important;
+}
+
+.v2 textarea {
+  height: auto;
+  min-height: 5.5rem;
+  padding-block: 0.75rem;
+}
+
+/* Hover state */
+.v2 input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):hover,
+.v2 textarea:hover,
+.v2 select:hover,
+.v2 .v2-field-input:hover {
+  border-color: #BDB5A8;
+}
+
+/* Placeholder */
+.v2 input::placeholder,
+.v2 textarea::placeholder {
+  color: #7A7368;
+}
+
+/* Focus: single soft ring for keyboard AND mouse (no stacked double outline) */
+.v2 input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):focus,
+.v2 input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):focus-visible,
+.v2 textarea:focus,
+.v2 textarea:focus-visible,
+.v2 select:focus,
+.v2 select:focus-visible,
+.v2 .v2-field-input:focus,
+.v2 .v2-field-input:focus-visible {
+  outline: none !important;
+  border-color: var(--foreground, #141414) !important;
+  box-shadow: 0 0 0 3px rgba(20, 20, 20, 0.10) !important;
+}
+
+@media (forced-colors: active) {
+  .v2 input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):focus-visible,
+  .v2 textarea:focus-visible,
+  .v2 select:focus-visible,
+  .v2 .v2-field-input:focus-visible {
+    outline: 2px solid Highlight !important;
+  }
+}
+
+/* Browser autofill fix: retain white background and dark text */
+.v2 input:-webkit-autofill,
+.v2 input:-webkit-autofill:hover,
+.v2 input:-webkit-autofill:focus,
+.v2 textarea:-webkit-autofill,
+.v2 textarea:-webkit-autofill:hover,
+.v2 textarea:-webkit-autofill:focus,
+.v2 select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0px 1000px #ffffff inset !important;
+  box-shadow: 0 0 0px 1000px #ffffff inset !important;
+  -webkit-text-fill-color: var(--v2-fg, #141414) !important;
+  caret-color: var(--v2-fg, #141414);
+}
+
+/* Error state: aria-invalid inputs get border #B3261E and box-shadow 0 0 0 3px rgba(179,38,30,0.12) */
+.v2 input[aria-invalid="true"],
+.v2 textarea[aria-invalid="true"],
+.v2 select[aria-invalid="true"],
+.v2 [aria-invalid="true"].v2-field-input {
+  border-color: #B3261E !important;
+}
+.v2 input[aria-invalid="true"]:focus,
+.v2 input[aria-invalid="true"]:focus-visible,
+.v2 textarea[aria-invalid="true"]:focus,
+.v2 textarea[aria-invalid="true"]:focus-visible,
+.v2 [aria-invalid="true"].v2-field-input:focus,
+.v2 [aria-invalid="true"].v2-field-input:focus-visible {
+  border-color: #B3261E !important;
+  box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.12) !important;
+}
+
+/* Disabled inputs: 60% opacity on the field only (not label) */
+.v2 input:disabled,
+.v2 textarea:disabled,
+.v2 select:disabled {
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+}
+
+/* ============================================================
+   SLIDE PANEL — shared between Mobile Menu and CartDrawer
+   Always in DOM; hidden with visibility+pointer-events until open.
+   Animates only transform (compositor layer) and opacity.
+   No filter, no box-shadow animation, contain: layout paint.
+   ============================================================ */
+
+/* Overlay — plain div that fades with opacity only (no backdrop-blur) */
+.v2-slide-overlay,
+.v2-mobile-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 300ms ease-out,
+    visibility 0ms linear 300ms;
+  z-index: 55;
+}
+.v2-slide-overlay.is-open,
+.v2-mobile-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transition:
+    opacity 300ms ease-out,
+    visibility 0ms linear 0ms;
+}
+
+/* Panel */
+.v2-slide-panel {
+  position: fixed;
+  inset-block: 0;
+  width: 100%;
+  max-width: 26.25rem;
+  background: var(--v2-bg);
+  color: var(--v2-fg);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+
+  /* Compositor-only animation */
+  visibility: hidden;
+  pointer-events: none;
+  contain: layout paint;
+  will-change: auto;
+}
+
+@media (min-width: 40rem) {
+  .v2-slide-panel {
+    max-width: 27.5rem;
+  }
+}
+
+/* Side variations — static shadows (no box-shadow transition/animation) */
+.v2-slide-panel[data-side="right"] {
+  right: 0;
+  border-left: 1px solid var(--v2-border);
+  box-shadow: -0.5rem 0 1.5rem rgba(0, 0, 0, 0.08);
+  transform: translateX(100%);
+  transition:
+    transform 300ms ease-out,
+    visibility 0ms linear 300ms;
+}
+
+.v2-slide-panel[data-side="left"] {
+  left: 0;
+  border-right: 1px solid var(--v2-border);
+  box-shadow: 0.5rem 0 1.5rem rgba(0, 0, 0, 0.08);
+  transform: translateX(-100%);
+  transition:
+    transform 300ms ease-out,
+    visibility 0ms linear 300ms;
+}
+
+.v2-slide-panel.is-open {
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0);
+  transition:
+    transform 300ms ease-out,
+    visibility 0ms linear 0ms;
+}
+
+/* will-change: transform only while opening or closing */
+.v2-slide-panel.is-animating,
+.v2-mobile-panel.is-animating {
+  will-change: transform;
+}
+
+/* Staggered link/item fade-in via CSS custom properties */
+.v2-slide-nav-link,
+.v2-mobile-nav-link {
+  opacity: 0;
+  transform: translateX(-0.5rem);
+  transition:
+    opacity 220ms ease calc(var(--stagger, 0) * 1ms),
+    transform 220ms ease calc(var(--stagger, 0) * 1ms);
+}
+.v2-slide-panel.is-open .v2-slide-nav-link,
+.v2-slide-panel.is-open .v2-mobile-nav-link,
+.v2-mobile-panel.is-open .v2-mobile-nav-link {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Legacy mobile panel fallback */
+.v2-mobile-panel {
+  position: fixed;
+  inset-block: 0;
+  left: 0;
+  width: 100%;
+  max-width: 26.25rem;
+  background: var(--v2-bg);
+  color: var(--v2-fg);
+  border-right: 1px solid var(--v2-border);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.75rem;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-100%);
+  transition:
+    transform 300ms ease-out,
+    visibility 0ms linear 300ms;
+  will-change: auto;
+  contain: layout paint;
+}
+.v2-mobile-panel.is-open {
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0);
+  transition:
+    transform 300ms ease-out,
+    visibility 0ms linear 0ms;
+}
+
+/* ============================================================
+   CAROUSEL SCROLL HELPERS
+   ============================================================ */
+.v2-carousel {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.v2-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+/* ============================================================
+   GLOBAL TRANSITION — only opacity & transform (no "all")
+   Avoids animating layout properties accidentally.
+   ============================================================ */
+.v2 button,
+.v2 a {
+  transition:
+    opacity 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================
+   SCROLLBAR — subtle luxury
+   ============================================================ */
+.v2 ::-webkit-scrollbar {
+  width: 0.3125rem;
+  height: 0.3125rem;
+}
+.v2 ::-webkit-scrollbar-track {
+  background: #f5f0e8;
+}
+.v2 ::-webkit-scrollbar-thumb {
+  background: #d8d0c3;
+  border-radius: 2px;
+}
+.v2 ::-webkit-scrollbar-thumb:hover {
+  background: #c9a84c;
+}
+
+/* AccountNav tab list on mobile — no scrollbar, no stray indicators */
+.v2-account-tabs {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.v2-account-tabs::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* ============================================================
+   MOBILE EXTRA-SMALL UTILITIES (< 400px, < 360px)
+   ============================================================ */
+@media (max-width: 399px) {
+  .v2-account-chevron {
+    display: none !important;
+  }
+}
+
+@media (max-width: 359px) {
+  .v2-announcement-icon {
+    display: none !important;
+  }
+  .v2-creations-count {
+    display: none !important;
+  }
+}
+
+/* ============================================================
+   COLLAPSIBLE — 0fr to 1fr grid transition (no JS height measuring)
+   ============================================================ */
+.v2-collapsible {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+  overflow-anchor: none;
+}
+.v2-collapsible.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.v2-collapsible > .v2-collapsible-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .v2-collapsible {
+    transition: none !important;
+  }
+}
+
+/* ============================================================
+   MODERN DIALOGS & BOTTOM SHEET (Radix Dialog Base)
+   ============================================================ */
+.v2 .font-serif-heading {
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+}
+
+/* Shared v2 Scrollbar (inner scroller in dialogs, bottom sheets, slide panels) */
+.v2-scroll,
+.v2-slide-panel [class*="overflow-y-auto"] {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 20, 20, 0.28) transparent;
+  overscroll-behavior: contain;
+}
+.v2-scroll::-webkit-scrollbar,
+.v2-slide-panel [class*="overflow-y-auto"]::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.v2-scroll::-webkit-scrollbar-track,
+.v2-slide-panel [class*="overflow-y-auto"]::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 1rem;
+}
+.v2-scroll::-webkit-scrollbar-thumb,
+.v2-slide-panel [class*="overflow-y-auto"]::-webkit-scrollbar-thumb {
+  background: rgba(20, 20, 20, 0.25);
+  border-radius: 999px;
+}
+.v2-scroll::-webkit-scrollbar-thumb:hover,
+.v2-slide-panel [class*="overflow-y-auto"]::-webkit-scrollbar-thumb:hover {
+  background: rgba(20, 20, 20, 0.45);
+}
+
+/* Dialog Overlay: 200ms fade, NO backdrop-filter */
+.v2-dialog-overlay {
+  background-color: rgba(20, 20, 20, 0.5) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: opacity 200ms ease;
+}
+.v2-dialog-overlay[data-state="open"] {
+  animation: v2-dialog-fade-in 200ms ease forwards;
+}
+.v2-dialog-overlay[data-state="closed"] {
+  animation: v2-dialog-fade-out 200ms ease forwards;
+}
+
+@keyframes v2-dialog-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes v2-dialog-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Shared dialog inner scroller */
+.v2-dialog-panel .v2-scroll {
+  max-height: var(--dialog-max-h);
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+/* Desktop Dialog Content (>= 40rem / 640px) */
+@media (min-width: 40rem) {
+  .v2-dialog-panel {
+    --dialog-max-h: calc(100dvh - 2rem);
+    position: fixed !important;
+    inset: 0 !important;
+    margin: auto !important;
+    width: min(calc(100% - 2rem), 28rem);
+    height: fit-content;
+    max-height: var(--dialog-max-h) !important;
+    overflow: hidden !important;
+    border-radius: 6px !important;
+    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.25) !important;
+    transform: none;
+  }
+  .v2-dialog-panel.v2-dialog-wide {
+    width: min(calc(100% - 2rem), 32rem) !important;
+  }
+  .v2-dialog-panel[data-state="open"] {
+    animation: v2-dialog-scale-in 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  .v2-dialog-panel[data-state="closed"] {
+    animation: v2-dialog-scale-out 180ms ease forwards !important;
+  }
+}
+
+@keyframes v2-dialog-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes v2-dialog-scale-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* Mobile Bottom Sheet (< 40rem / 640px) */
+@media (max-width: 39.99rem) {
+  .v2-dialog-panel {
+    --dialog-max-h: min(92dvh, calc(100dvh - 1rem));
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: var(--dialog-max-h) !important;
+    border-radius: 12px 12px 0 0 !important;
+    border-bottom: none !important;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.2) !important;
+    overflow: hidden !important;
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: none;
+  }
+  .v2-dialog-panel[data-state="open"] {
+    animation: v2-sheet-slide-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  .v2-dialog-panel[data-state="closed"] {
+    animation: v2-sheet-slide-out 200ms ease both !important;
+  }
+}
+
+@keyframes v2-sheet-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes v2-sheet-slide-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+/* Dialog Children Stagger Animation (60ms stagger, translateY 8px & opacity only) */
+@keyframes v2-dialog-child-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.v2-dialog-stagger-item {
+  opacity: 0;
+  animation: v2-dialog-child-fade-up 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(var(--stagger, 0) * 60ms + 80ms);
+}
+
+/* Radio input fallback */
+.v2 input[type="radio"] {
+  accent-color: #141414;
+}
+
+/* Success SVG Check Draw Animation */
+@keyframes v2-stroke-draw {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes v2-ring-scale {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.v2-check-svg path {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: v2-stroke-draw 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards 100ms;
+}
+.v2-check-ring {
+  animation: v2-ring-scale 350ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* OTP Error Shake */
+@keyframes v2-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+.v2-shake {
+  animation: v2-shake 300ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-dialog-overlay,
+  .v2-dialog-panel,
+  .v2-check-svg path,
+  .v2-check-ring,
+  .v2-shake,
+  .v2-dialog-stagger-item {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .v2-check-svg path {
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+/* ============================================================
+   MODERN TOASTS (Sonner)
+   - Desktop: Top-right below header (offset ~6.5rem), slide in from right
+   - Mobile: Top-center under header with 0.75rem side margins, slide in from top
+   - Max 3 visible, stacks downward
+   - Distinct backgrounds, borders, titles, descriptions, icons per type
+   - Transform and opacity animation only, reduced motion support
+   ============================================================ */
+[data-sonner-toaster] {
+  font-family: var(--font-tenor) !important;
+  z-index: 100000 !important;
+}
+
+/* Desktop position: top-right, below announcement bar + header */
+@media (min-width: 40rem) {
+  [data-sonner-toaster] {
+    top: 6.5rem !important;
+    right: 1.5rem !important;
+    bottom: auto !important;
+    left: auto !important;
+  }
+  [data-sonner-toast] {
+    animation: v2-toast-slide-in-right 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+}
+
+/* Mobile position: top-center, under header with 0.75rem side margins */
+@media (max-width: 39.99rem) {
+  [data-sonner-toaster] {
+    top: 5.5rem !important;
+    left: 0.75rem !important;
+    right: 0.75rem !important;
+    bottom: auto !important;
+    width: calc(100% - 1.5rem) !important;
+    max-width: calc(100% - 1.5rem) !important;
+    margin-inline: auto !important;
+  }
+  [data-sonner-toaster] [data-sonner-toast] {
+    width: 100% !important;
+    animation: v2-toast-slide-in-top 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+}
+
+@keyframes v2-toast-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes v2-toast-slide-in-top {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-sonner-toast] {
+  border-radius: 6px !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04) !important;
+  padding: 0.875rem 1rem !important;
+  gap: 0.75rem !important;
+}
+
+[data-sonner-toast] [data-title] {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+}
+
+[data-sonner-toast] [data-description] {
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+
+/* Type: Success */
+[data-sonner-toast][data-type="success"] {
+  background: #F1F8F3 !important;
+  border: 1px solid #CFE6D6 !important;
+}
+[data-sonner-toast][data-type="success"] [data-title] {
+  color: #14502B !important;
+}
+[data-sonner-toast][data-type="success"] [data-description] {
+  color: #0E3B1F !important;
+}
+[data-sonner-toast][data-type="success"] [data-icon] {
+  color: #1F6B3A !important;
+}
+
+/* Type: Error */
+[data-sonner-toast][data-type="error"] {
+  background: #FDF3F2 !important;
+  border: 1px solid #F3CFCB !important;
+  border-left: 3px solid #B3261E !important;
+}
+[data-sonner-toast][data-type="error"] [data-title] {
+  color: #8F1D17 !important;
+}
+[data-sonner-toast][data-type="error"] [data-description] {
+  color: #6E1511 !important;
+}
+[data-sonner-toast][data-type="error"] [data-icon] {
+  color: #B3261E !important;
+}
+
+/* Type: Warning */
+[data-sonner-toast][data-type="warning"] {
+  background: #FFF8E6 !important;
+  border: 1px solid #F0DFA8 !important;
+}
+[data-sonner-toast][data-type="warning"] [data-title] {
+  color: #5E3D00 !important;
+}
+[data-sonner-toast][data-type="warning"] [data-description] {
+  color: #452C00 !important;
+}
+[data-sonner-toast][data-type="warning"] [data-icon] {
+  color: #8A5A00 !important;
+}
+
+/* Type: Info & Default */
+[data-sonner-toast][data-type="info"],
+[data-sonner-toast]:not([data-type="success"]):not([data-type="error"]):not([data-type="warning"]) {
+  background: #FFFFFF !important;
+  border: 1px solid #E8E3DB !important;
+}
+[data-sonner-toast][data-type="info"] [data-title],
+[data-sonner-toast]:not([data-type="success"]):not([data-type="error"]):not([data-type="warning"]) [data-title] {
+  color: #141414 !important;
+}
+[data-sonner-toast][data-type="info"] [data-description],
+[data-sonner-toast]:not([data-type="success"]):not([data-type="error"]):not([data-type="warning"]) [data-description] {
+  color: #55504A !important;
+}
+[data-sonner-toast][data-type="info"] [data-icon],
+[data-sonner-toast]:not([data-type="success"]):not([data-type="error"]):not([data-type="warning"]) [data-icon] {
+  color: #141414 !important;
+}
+
+/* Close button on toasts */
+[data-sonner-toast] [data-close-button] {
+  background: #ffffff !important;
+  border: 1px solid #E8E3DB !important;
+  color: #55504A !important;
+  border-radius: 4px !important;
+  opacity: 0.7 !important;
+  transition: opacity 150ms ease, background-color 150ms ease !important;
+}
+[data-sonner-toast] [data-close-button]:hover {
+  opacity: 1 !important;
+  background: #F5F0E8 !important;
+  color: #141414 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sonner-toaster] *,
+  [data-sonner-toast] {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}

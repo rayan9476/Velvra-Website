@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import db from "@/app/lib/db";
 import { getUserFromToken } from "@/app/lib/auth";
+
 export async function GET(request, { params }) {
   try {
     const { id } = await params;
@@ -20,7 +21,9 @@ export async function GET(request, { params }) {
     const { searchParams } = new URL(request.url);
     const statusFilter = searchParams.get("status");
 
-    // query
+    // Support both numeric order ID and string order_number
+    const isNumericId = /^\d+$/.test(String(id));
+
     let query = `
       SELECT
         orders.id,
@@ -30,10 +33,16 @@ export async function GET(request, { params }) {
         orders.final_total,
         orders.payment_method,
         orders.status,
-        orders.created_at
-             
+        orders.created_at,
+        orders.contact_phone,
+        orders.shipping_name,
+        orders.shipping_phone,
+        orders.shipping_address,
+        orders.shipping_city,
+        orders.shipping_postal_code,
+        orders.delivery_method
       FROM orders
-      WHERE orders.id = ?
+      WHERE ${isNumericId ? "orders.id = ?" : "orders.order_number = ?"}
        AND orders.user_id = ?
     `;
     const queryParams = [id, userId];
@@ -54,14 +63,14 @@ export async function GET(request, { params }) {
       );
     }
 
-    // get items for only one
-
     const order = orders[0];
 
     const [orderItems] = await db.query(
       `SELECT
           order_items.quantity,
           order_items.price,
+          order_items.size,
+          order_items.color,
           products.name,
           products.image,
           products.category
@@ -71,6 +80,26 @@ export async function GET(request, { params }) {
       [order.id],
     );
     order.items = orderItems;
+
+    const hasShipping = Boolean(
+      order.contact_phone ||
+      order.shipping_name ||
+      order.shipping_phone ||
+      order.shipping_address ||
+      order.shipping_city ||
+      order.shipping_postal_code
+    );
+    order.shipping = hasShipping
+      ? {
+          contactPhone: order.contact_phone || null,
+          name: order.shipping_name || null,
+          phone: order.shipping_phone || null,
+          address: order.shipping_address || null,
+          city: order.shipping_city || null,
+          postalCode: order.shipping_postal_code || null,
+        }
+      : null;
+    order.deliveryMethod = order.delivery_method || null;
 
     return NextResponse.json(
       {

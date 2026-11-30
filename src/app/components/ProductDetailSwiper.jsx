@@ -6,9 +6,10 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css";
 import { useDispatch } from "react-redux";
+import { setActiveCollectionImg } from "../redux/features/CollectionDetailSlice";
 import { setActiveImg } from "../redux/features/ProductDetailSlice";
 
-function ProductDetailSwiper({ product, swiperRef }) {
+function ProductDetailSwiper({ product, swiperRef, isTrue = false }) {
   const dispatch = useDispatch();
 
   return (
@@ -56,8 +57,24 @@ function ProductDetailSwiper({ product, swiperRef }) {
 
               <button
                 type="button"
-                onClick={() => dispatch(setActiveImg(img))}
-                className="absolute bottom-4 right-4 w-9 h-9 bg-black/40 rounded-full flex items-center justify-center  cursor-pointer"
+                onClick={() => {
+                  if (isTrue) {
+                    dispatch(
+                      setActiveCollectionImg({
+                        images: product.images,
+                        index: i,
+                      }),
+                    );
+                  } else {
+                    dispatch(
+                      setActiveImg({
+                        images: product.images,
+                        index: i,
+                      }),
+                    );
+                  }
+                }}
+                className="absolute bottom-4 right-4 w-9 h-9 bg-black/40 rounded-full flex items-center justify-center  cursor-pointer  transition-all duration-300 hover:scale-110 hover:bg-black/60 active:scale-95"
               >
                 <svg
                   width="24"

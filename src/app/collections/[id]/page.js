@@ -1,6 +1,6 @@
 "use client";
 import { useParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import CollectionHeader from "@/app/components/CollectionHeader";
 import ProductCards from "@/app/components/ProductCards";
@@ -10,11 +10,18 @@ import CollectionsProducts from "@/app/components/CollectionsProducts";
 import CollectionsHeroSection from "@/app/components/CollectionsHeroSection";
 import { fetchProducts, fetchCollection } from "@/app/lib/services";
 import { useDispatch, useSelector } from "react-redux";
+import ProductDetailSwiper from "@/app/components/ProductDetailSwiper";
+import ImageModal from "@/app/components/ImageModal";
 import {
   setCollection,
   setError,
   setLoading,
 } from "@/app/redux/features/CollectionDetailSlice";
+import ProductDetailSection from "@/app/components/ProductDetailSection";
+import RevealUp from "@/app/components/RevealUp";
+import YouMayAlsoLike from "@/app/components/YouMayAlsoLike";
+import CollectionDetailSection from "../../components/CollectionDetailSection";
+import useSwiperAutoplay from "@/app/hooks/useSwiperAutoplay";
 
 const collectionsData = {
   1: {
@@ -291,9 +298,10 @@ export default function CollectionDetail() {
 
   const dispatch = useDispatch();
 
-  const { wishlist, collection, isLoading, error } = useSelector(
-    (state) => state.collectionDetail,
-  );
+  const { activeImages, activeIndex, wishlist, collection, isLoading, error } =
+    useSelector((state) => state.collectionDetail);
+
+  const swiperRef = useSwiperAutoplay(activeImages);
 
   useEffect(() => {
     const load = async () => {
@@ -307,9 +315,27 @@ export default function CollectionDetail() {
           id: collection.collection.id,
           number: collection.collection.number,
           title: collection.collection.title,
+          subtitle: collection.collection.subtitle,
+
           image: collection.collection.image,
+          heroImage: collection.collection.hero_image,
+          images: collection.collection.slideImages,
+
           accent: collection.collection.accent,
-          accentNumber: collection.collection.accent_number, // You can enhance this to use different SVGs based on accent
+          accentNumber: collection.collection.accent_number,
+
+          description: collection.collection.description,
+          inspiration: collection.collection.inspiration,
+          designer_note: collection.collection.designer_note,
+
+          season: collection.collection.season,
+          year: collection.collection.year,
+
+          materials: collection.collection.materials,
+          care: collection.collection.care,
+
+          isActive: collection.collection.is_active,
+          createdAt: collection.collection.created_at,
         };
 
         const shuffled = [...allProducts];
@@ -343,51 +369,73 @@ export default function CollectionDetail() {
   if (error) return <p>...error</p>;
 
   return (
-    <div className="bg-[#0A0A0A] min-h-screen px-2.5 md:px-4 lg:px-5  pt-4 md:pt-5 lg:pt-6 xl:pt-7 2xl:pt-8 3xl:pt-10  ">
-      <div className="w-full">
-        {/* Header */}
-        <CollectionHeader title={"Velvra"} subtitle={"Collection"} />
+    // <div className="bg-[#0A0A0A] min-h-screen px-2.5 md:px-4 lg:px-5  pt-4 md:pt-5 lg:pt-6 xl:pt-7 2xl:pt-8 3xl:pt-10  ">
+    //   <div className="w-full">
+    //     {/* Header */}
+    //     <CollectionHeader title={"Velvra"} subtitle={"Collection"} />
 
-        {/* Hero section*/}
-        <CollectionsHeroSection collection={collection} />
+    //     {/* Hero section*/}
+    //     <CollectionsHeroSection collection={collection} />
 
-        {/* Divider */}
-        <div className="h-[1px] bg-[#2A2A2A] mx-4 my-6 md:my-8" />
+    //     {/* Divider */}
+    //     <div className="h-[1px] bg-[#2A2A2A] mx-4 my-6 md:my-8" />
 
-        {/* Products Grid */}
-        <div className="px-3 md:px-4">
-          <CollectionsProducts collection={collection} wishlist={wishlist} />
-        </div>
+    //     {/* Products Grid */}
+    //     <div className="px-3 md:px-4">
+    //       <CollectionsProducts collection={collection} wishlist={wishlist} />
+    //     </div>
 
-        {/* You May Also Like */}
-        <div className="px-4 mt-14 md:mt-20">
-          <FadeIn>
-            <div className="flex flex-col items-center mb-8 md:mb-10">
-              <h2 className="flex flex-col items-center justify-center  font-[Tenor_Sans] text-[24px]  md:text-[32px] lg:text-[38px] xl:text-[44px] 2xl:text-[64px] 3xl:text-[66px]  font-normal text-[#F5F0E8] leading-[34.5px] md:leading-[50.5px]  lg:leading-[55.5px]  xl:leading-[60.5px] 2xl:leading-[70.5px] 3xl:leading-[90.5px]  tracking-[5px] uppercase text-center">
-                You May Also Like
-              </h2>
+    //     {/* You May Also Like */}
+    //     <div className="px-4 mt-14 md:mt-20">
+    //       <FadeIn>
+    //         <div className="flex flex-col items-center mb-8 md:mb-10">
+    //           <h2 className="flex flex-col items-center justify-center  font-[Tenor_Sans] text-[24px]  md:text-[32px] lg:text-[38px] xl:text-[44px] 2xl:text-[64px] 3xl:text-[66px]  font-normal text-[#F5F0E8] leading-[34.5px] md:leading-[50.5px]  lg:leading-[55.5px]  xl:leading-[60.5px] 2xl:leading-[70.5px] 3xl:leading-[90.5px]  tracking-[5px] uppercase text-center">
+    //             You May Also Like
+    //           </h2>
 
-              <DividerSVG
-                className="w-[7rem] md:w-[8rem] lg:w-[9rem] xl:w-[10rem] 2xl:w-[18rem]"
-                fill={"#C9A84C"}
-              />
-            </div>
-          </FadeIn>
+    //           <DividerSVG
+    //             className="w-[7rem] md:w-[8rem] lg:w-[9rem] xl:w-[10rem] 2xl:w-[18rem]"
+    //             fill={"#C9A84C"}
+    //           />
+    //         </div>
+    //       </FadeIn>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5 lg:gap-6">
-            {collection.relatedCollections.map((related, index) => (
-              <FadeIn key={related.id} delay={index * 100}>
-                <Link href={`/products/${related.id}`}>
-                  <ProductCards {...related} infoget={false} />
-                </Link>
-              </FadeIn>
-            ))}
+    //       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5 lg:gap-6">
+    //         {collection.relatedCollections.map((related, index) => (
+    //           <FadeIn key={related.id} delay={index * 100}>
+    //             <Link href={`/products/${related.id}`}>
+    //               <ProductCards {...related} infoget={false} />
+    //             </Link>
+    //           </FadeIn>
+    //         ))}
+    //       </div>
+    //     </div>
+
+    //     {/* Bottom padding */}
+    //     <div className="pb-16 md:pb-24" />
+    //   </div>
+    // </div>
+
+    <>
+      <div className=" px-2.5 md:px-4 lg:px-5  pt-4 md:pt-5 lg:pt-6 xl:pt-7 2xl:pt-8 3xl:pt-10  ">
+        <div className="flex flex-col lg:flex-row lg:gap-8 ">
+          <div className="just-for-you  w-full lg:w-[55%] xl:w-[50%]">
+            <ProductDetailSwiper
+              product={collection}
+              swiperRef={swiperRef}
+              isTrue={true}
+            />
           </div>
+
+          <CollectionDetailSection collection={collection} />
         </div>
 
-        {/* Bottom padding */}
-        <div className="pb-16 md:pb-24" />
+        <RevealUp>
+          <YouMayAlsoLike product={collection.relatedCollections} />
+        </RevealUp>
       </div>
-    </div>
+
+      {activeImages?.images?.length > 0 && <ImageModal isTrue={true} />}
+    </>
   );
 }

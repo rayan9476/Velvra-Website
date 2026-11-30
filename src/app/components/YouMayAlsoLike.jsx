@@ -1,6 +1,10 @@
 import ProductCards from "./ProductCards";
 import DividerSVG from "./DividerSVG";
-function YouMayAlsoLike({ product }) {
+
+function YouMayAlsoLike({ product = [] }) {
+  const items = Array.isArray(product) ? product : [];
+  if (items.length === 0) return null;
+
   return (
     <>
       <div className="px-4 md:px-0 mt-14 md:mt-20 mb-12">
@@ -10,9 +14,8 @@ function YouMayAlsoLike({ product }) {
         </h2>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5 lg:gap-6">
-          {/* {product.relatedProducts.map((item) => ( */}
-          {product.map((item) => (
-            <ProductCards {...item} />
+          {items.map((item) => (
+            <ProductCards key={item.id} {...item} />
           ))}
         </div>
       </div>

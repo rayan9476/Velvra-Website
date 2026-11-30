@@ -8,6 +8,8 @@ export const blogsSlice = createSlice({
     hasMore: true,
     active: "",
     loadMore: false,
+    isWished: {},
+    lastFetched: null,
     loading: "false",
     error: null,
   },
@@ -34,6 +36,16 @@ export const blogsSlice = createSlice({
       state.loadMore = action.payload;
     },
 
+    setIsWished(state, action) {
+      state.isWished = action.payload;
+    },
+
+    setLastFetched(state, action) {
+      state.lastFetched = action.payload;
+      state.loading = false;
+      state.error = null;
+    },
+
     setLoading(state, action) {
       state.loading = true;
       state.error = null;
@@ -52,6 +64,8 @@ export const {
   setHasMore,
   setActive,
   setLoadMore,
+  setIsWished,
+  setLastFetched,
   setLoading,
   setError,
 } = blogsSlice.actions;

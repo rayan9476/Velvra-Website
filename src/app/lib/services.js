@@ -16,6 +16,11 @@ export const logoutUser = async () => {
   return res.data;
 };
 
+export const getMe = async () => {
+  const res = await api.get("/api/auth/me");
+  return res.data;
+};
+
 // ─── Products ──────────────────────────────────────────────
 export const fetchProducts = async () => {
   const res = await api.get("/api/products");
@@ -61,15 +66,12 @@ export const fetchCart = async () => {
   return res.data;
 };
 
-export const addToCart = async (productId, quantity) => {
-  console.log("hellowhi", productId, quantity);
+export const addToCart = async (productId, quantity, size = "M", color = "#111111") => { const res = await api.post("/api/cart", { productId, quantity, size, color }); return res.data; };
 
-  const res = await api.post("/api/cart", { productId, quantity });
-  return res.data;
-};
+export const updateCartItem = async (productId, quantity) => {
+  console.log("services", productId, quantity);
 
-export const updateCartItem = async (id, quantity) => {
-  const res = await api.put(`/api/cart/${id}`, { quantity });
+  const res = await api.put(`/api/cart`, { productId, quantity });
   return res.data;
 };
 
@@ -97,10 +99,7 @@ export const fetchOrder = async (id, excludeCancelled = false) => {
   return res.data.orders;
 };
 
-export const placeOrder = async (paymentMethod) => {
-  const res = await api.post("/api/orders", { paymentMethod });
-  return res.data;
-};
+export const placeOrder = async (paymentMethod, items = []) => { const res = await api.post("/api/orders", { paymentMethod, items }); return res.data; };
 
 export const cancelOrder = async (id) => {
   const res = await api.put(`/api/orders/${id}`, { status: "cancelled" });

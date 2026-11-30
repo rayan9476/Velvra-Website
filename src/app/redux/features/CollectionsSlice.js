@@ -6,6 +6,7 @@ export const collectionsSlice = createSlice({
   initialState: {
     headerVisible: false,
     collections: [],
+    lastFetched: null,
     loading: true,
     error: null,
   },
@@ -17,6 +18,12 @@ export const collectionsSlice = createSlice({
 
     setCollections(state, action) {
       state.collections = action.payload;
+      state.loading = false;
+      state.error = null;
+    },
+
+    setLastFetched(state, action) {
+      state.lastFetched = action.payload;
       state.loading = false;
       state.error = null;
     },
@@ -33,7 +40,12 @@ export const collectionsSlice = createSlice({
   },
 });
 
-export const { setHeaderVisible, setCollections, setLoading, setError } =
-  collectionsSlice.actions;
+export const {
+  setHeaderVisible,
+  setCollections,
+  setLastFetched,
+  setLoading,
+  setError,
+} = collectionsSlice.actions;
 
 export default collectionsSlice.reducer;

@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef } from "react";
+import { useRef } from "react";
 import useMenuSlideAnimation from "../hooks/useMenuSlideAnimation";
 import useClickOutside from "../hooks/useClickOutside";
 import useMenuAnimation from "../hooks/useMenuAnimation";
@@ -9,20 +9,26 @@ import {
   CloseSearchIcon,
   RemoveRecentSearchIcon,
 } from "./icons/SearchBarIcons";
+import { useDispatch, useSelector } from "react-redux";
+import { setIsSearchOpen } from "../redux/features/NavbarSlice";
+import {
+  setRecentSearches,
+  setSearchInputValue,
+} from "../redux/features/SearchBarSlice";
+import { setSearchQuery } from "../redux/features/ProductsSlice";
+import { useRouter } from "next/navigation";
 
-export default function SearchBar({
-  isSearchOpen,
-  setIsSearchOpen,
-  triggerRef,
-  closeSearch,
-  searchBtnRef,
-}) {
-  const [searchText, setSearchText] = useState("");
+export default function SearchBar({ triggerRef, closeSearch, searchBtnRef }) {
+  const dispatch = useDispatch();
 
-  const [recentSearches, setRecentSearches] = useState(["Dress", "Men"]);
+  const { isSearchOpen } = useSelector((state) => state.navbar);
+
+  const { searchInputValue, recentSearches } = useSelector(
+    (state) => state.searchBar,
+  );
 
   const removeRecentSearch = (index) => {
-    setRecentSearches((prev) => prev.filter((_, i) => i !== index));
+    dispatch(setRecentSearches(recentSearches.filter((_, i) => i !== index)));
   };
   const searchRef = useRef(null);
   // Custom hook to handle slide animation start here
@@ -37,13 +43,37 @@ export default function SearchBar({
   useClickOutside(
     searchRef,
     () => {
-      if (isSearchOpen) setIsSearchOpen(false);
-      if (closeSearch) closeSearch(); // check if search is open before setting state to avoid unnecessary re-renders
+      if (isSearchOpen) dispatch(setIsSearchOpen(false));
+      if (closeSearch) closeSearch();
     },
     triggerRef,
     searchBtnRef,
   );
   // Custom hook to handle outside click logic ends here
+
+  const router = useRouter();
+
+  const handleSearch = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!searchInputValue.trim()) return;
+
+    dispatch(setSearchQuery(searchInputValue.trim()));
+    router.push(
+      `/products?search=${encodeURIComponent(searchInputValue.trim())}`,
+    );
+
+    dispatch(setIsSearchOpen(false));
+    if (closeSearch) closeSearch();
+  };
+
+  const handleSelectTerm = (term) => {
+    if (!term) return;
+    dispatch(setSearchInputValue(term));
+    dispatch(setSearchQuery(term.trim()));
+    router.push(`/products?search=${encodeURIComponent(term.trim())}`);
+    dispatch(setIsSearchOpen(false));
+    if (closeSearch) closeSearch();
+  };
 
   return (
     <div
@@ -51,39 +81,61 @@ export default function SearchBar({
       role="dialog"
       aria-modal="true"
       aria-label="Search panel"
-      className={`search_bar_container  h-screen z-50 overflow-x-hidden  opacity-0  fixed inset-0 top-0 left-0 right-0  bg-white  w-full  xl:w-[588px] 2xl:w-[788px] 3xl:w-[988px]   mx-auto font-[Tenor_Sans]  px-2.5 md:px-4 lg:px-5  py-4 
+      className={`search_bar_container  no-scrollbar h-screen z-50 overflow-x-hidden  opacity-0  fixed inset-0 top-0 left-0 right-0  bg-white  w-full  xl:w-[588px] 2xl:w-[788px] 3xl:w-[988px]   mx-auto font-[Tenor_Sans]  px-2.5 md:px-4 lg:px-5  py-4 
         ${isSearchOpen ? openMenu() : closeMenu()}
      
      ${isSearchOpen ? "pointer-events-auto " : "pointer-events-none "}
         `}
     >
       <div className="small_search_bar lg:hidden  flex items-center border-b border-[#555555] pb-2">
-        <SearchBarIcon />
-
-        <input
-          type="text"
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          placeholder="Search items"
-          aria-label="Search items"
-          className="flex-1 px-3 text-[14px] md:text-[16px] lg:text-[18px] text-black placeholder:text-[#888888] bg-transparent outline-none
+        <form onSubmit={handleSearch} className="flex items-center w-full">
+          <button
+            ref={searchBtnRef}
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleSearch(e);
+              dispatch(
+                setRecentSearches(
+                  [
+                    searchInputValue !== "" ? searchInputValue : null,
+                    ...recentSearches,
+                  ].filter(Boolean),
+                ),
+              );
+            }}
+            aria-label="Open search"
+            aria-controls="search-bar"
+            aria-expanded={isSearchOpen}
+            className="cursor-pointer xl:pr-3"
+          >
+            <SearchBarIcon />
+          </button>
+          <input
+            type="text"
+            value={searchInputValue}
+            onChange={(e) => dispatch(setSearchInputValue(e.target.value))}
+            placeholder="Search items"
+            aria-label="Search items"
+            className="flex-1 px-3 text-[14px] md:text-[16px] lg:text-[18px] text-black placeholder:text-[#888888] bg-transparent outline-none
            text-gray-500            
     placeholder-gray-400      
     caret-gray-500    "
-        />
+          />
 
-        <button
-          className="relative z-10 cursor-pointer"
-          type="button"
-          onClick={() => {
-            setIsSearchOpen(false);
-
-            console.log("Close search button clicked...");
-          }}
-          aria-label="Close search"
-        >
-          <CloseSearchIcon />
-        </button>
+          <button
+            className="relative z-10 cursor-pointer"
+            type="button"
+            onClick={() => {
+              dispatch(setIsSearchOpen(false));
+              dispatch(setSearchInputValue(""));
+              if (closeSearch) closeSearch();
+            }}
+            aria-label="Close search"
+          >
+            <CloseSearchIcon />
+          </button>
+        </form>
       </div>
 
       <div className="relative z-10  w-full  items-center justify-end hidden lg:flex">
@@ -91,7 +143,8 @@ export default function SearchBar({
           className=" cursor-pointer "
           type="button"
           onClick={() => {
-            if (isSearchOpen) setIsSearchOpen(false);
+            dispatch(setSearchInputValue(""));
+            if (isSearchOpen) dispatch(setIsSearchOpen(false));
             if (closeSearch) closeSearch();
           }}
           aria-label="Close search"
@@ -114,12 +167,16 @@ export default function SearchBar({
                 key={idx}
                 role="button"
                 aria-label={`Search ${item}`}
+                onClick={() => handleSelectTerm(item)}
                 className="flex items-center bg-gray-100 cursor-pointer hover:bg-gray-300 hover:text-black transition-all duration-100 ease-in rounded-[33px] px-3 py-2 text-[14px] md:text-[16px] lg:text-[18px] xl:text-[24px] font-[Tenor_Sans] font-normal leading-[100%] text-center"
               >
                 <span className="">{item}</span>
 
                 <RemoveRecentSearchIcon
-                  onClick={() => removeRecentSearch(idx)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    removeRecentSearch(idx);
+                  }}
                   ariaLabel={`Remove ${item} from recent searches`}
                 />
               </div>
@@ -140,6 +197,7 @@ export default function SearchBar({
               key={index}
               role="button"
               aria-label={`Search ${item}`}
+              onClick={() => handleSelectTerm(item)}
               className="hover:text-[#888888] cursor-pointer transition-all duration-100 ease-in"
             >
               {item}

@@ -1,8 +1,22 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useDispatch } from "react-redux";
+import { setSearchQuery } from "../redux/features/ProductsSlice";
+
 export default function TrendingTags() {
+  const router = useRouter();
+  const dispatch = useDispatch();
+
   const tags = [
     ["#2021", "#spring", "#collection", "#fall"],
     ["#dress", "#autumncollection", "#velvra"],
   ];
+
+  const handleTagClick = (tag) => {
+    const cleanTag = tag.replace("#", "").trim();
+    dispatch(setSearchQuery(cleanTag));
+    router.push(`/products?search=${encodeURIComponent(cleanTag)}`);
+  };
 
   return (
     <section
@@ -30,11 +44,11 @@ export default function TrendingTags() {
             <button
               key={tag}
               type="button"
+              onClick={() => handleTagClick(tag)}
               aria-label={`Search trending tag ${tag}`}
               className="font-[Tenor_Sans] font-normal text-gray-500 bg-[#F9F9F9] hover:bg-[#F3F4F6] hover:text-black rounded-[20px] transition-colors duration-75 ease-in-out px-[0.7rem] py-2 md:px-4 md:py-2.5 lg:px-5 xl:px-6 2xl:px-8 lg:rounded-[30px] 2xl:rounded-[34px] 3xl:rounded-[36px] cursor-pointer
                 text-[14px] md:text-[20px] lg:text-[28px] xl:text-[34px] 2xl:text-[42px] 3xl:text-[48px]
-                leading-tight tracking-tight cursor-pointer
-                 "
+                leading-tight tracking-tight cursor-pointer"
             >
               {tag}
             </button>

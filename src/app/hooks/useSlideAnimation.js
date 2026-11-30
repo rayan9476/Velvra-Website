@@ -21,6 +21,7 @@ export default function useSlideAnimation(isOpen, ref, direction = "right") {
   }, [isOpen, ref]);
 
   useLayoutEffect(() => {
+    if (window.innerWidth > 1023) return;
     if (!isOpen) return;
     const scrollY = window.scrollY;
 

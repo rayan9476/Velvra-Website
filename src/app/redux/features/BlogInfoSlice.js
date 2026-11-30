@@ -4,6 +4,8 @@ export const blogInfoSlice = createSlice({
   name: "bloginfo",
   initialState: {
     blogdata: [],
+    lastFetched: null,
+
     loading: "false",
     error: null,
   },
@@ -12,6 +14,12 @@ export const blogInfoSlice = createSlice({
     setBlogData(state, action) {
       state.blogdata = action.payload;
       ((state.loading = false), (state.error = false));
+    },
+
+    setLastFetched(state, action) {
+      state.lastFetched = action.payload;
+      state.loading = false;
+      state.error = null;
     },
 
     setLoading(state, action) {
@@ -26,6 +34,7 @@ export const blogInfoSlice = createSlice({
   },
 });
 
-export const { setBlogData, setLoading, setError } = blogInfoSlice.actions;
+export const { setBlogData, setLastFetched, setLoading, setError } =
+  blogInfoSlice.actions;
 
 export default blogInfoSlice.reducer;

@@ -6,18 +6,22 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "sync:sanity": "npx tsx scripts/sync-sanity-to-mysql.ts"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",
+    "@hookform/resolvers": "^7.0.6",
     "@imagekit/next": "^2.1.5",
     "@reduxjs/toolkit": "^2.12.0",
+    "@sanity/image-url": "^2.2.0",
     "apexcharts": "^5.12.0",
     "axios": "^1.16.1",
     "bcryptjs": "^3.0.3",
     "boneyard-js": "^1.8.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "framer-motion": "^12.42.0",
     "gsap": "^3.15.0",
     "imagekit": "^6.0.0",
     "jsonwebtoken": "^9.0.3",
@@ -25,27 +29,35 @@
     "mysql2": "^3.20.0",
     "next": "16.2.2",
     "next-auth": "^4.24.14",
+    "next-sanity": "^13.5.1",
     "next-themes": "^0.4.6",
     "nodemailer": "^7.0.13",
     "radix-ui": "^1.4.3",
     "react": "19.2.4",
     "react-apexcharts": "^2.1.0",
     "react-dom": "19.2.4",
+    "react-hook-form": "^7.92.0",
     "react-icons": "^5.6.0",
     "react-redux": "^9.3.0",
     "redux-persist": "^6.0.0",
     "shadcn": "^4.7.0",
+    "sonner": "^2.0.8",
     "stripe": "^22.0.0",
     "swiper": "^12.1.3",
     "tailwind-merge": "^3.6.0",
     "tw-animate-css": "^1.4.0",
-    "zod": "^4.3.6"
+    "zod": "^4.3.6",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@svgr/webpack": "^8.1.0",
     "@tailwindcss/postcss": "^4",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.2",
-    "tailwindcss": "^4"
+    "tailwindcss": "^4",
+    "typescript": "^6.0.3"
   }
 }

@@ -1,12 +1,15 @@
+import { useDispatch } from "react-redux";
 import { CloseCartIcon } from "./icons/CartHeaderIcons";
+import { setIsCartOpen } from "../redux/features/CartContextSlice";
 
-function CartHeader({ setIsCartOpen }) {
+function CartHeader() {
+  const dispatch = useDispatch();
   return (
     <>
       <div className="px-2.5 md:px-4 lg:px-5 pt-6 pb-4">
         <button
           type="button"
-          onClick={() => setIsCartOpen(false)}
+          onClick={() => dispatch(setIsCartOpen(false))}
           aria-label="Close cart drawer"
           className="mb-4 cursor-pointer text-[#333333]  hover:text-[#DD8560] transition-colors duration-200"
         >

@@ -16,20 +16,15 @@ function Pagination({ totalPages }) {
   const handlePage = (page) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("page", page);
-    console.log("hhhhhh", page);
+
     router.push(`/products?${params.toString()}`);
   };
 
   useEffect(() => {
     if (!Page) return;
 
-    console.log("the hrllow", Page);
     dispatch(setPage(Math.min(Page)));
   }, []);
-
-  useEffect(() => {
-    console.log("the hhhh", page);
-  }, [page]);
 
   return (
     <>

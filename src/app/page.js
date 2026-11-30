@@ -10,31 +10,46 @@ import VelvraSection from "./components/VelvraSection";
 import FollowUsSection from "./components/FollowUsSection";
 import { Skeleton } from "boneyard-js/react";
 import { useEffect, useState } from "react";
+import RevealUp from "./components/RevealUp";
 
 export default function Home() {
-  const [isLoading, setLoading] = useState(true);
+  // const [isLoading, setLoading] = useState(true);
 
-  useEffect(() => {
-    setTimeout(() => {
-      setLoading(false);
-    }, 5000);
-  }, []);
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     setLoading(false);
+  //   }, 5000);
+  // }, []);
   return (
     <>
-      <Skeleton name="home-page" loading={isLoading} error={null}>
-        <SearchBar />
+      {/* <Skeleton name="home-page" loading={isLoading} error={null}> */}
+      <SearchBar />
 
-        <HeroCarousel />
+      <HeroCarousel />
 
+      <RevealUp>
         <NewArrival />
-        <BrandsSection />
-        <Collections />
+      </RevealUp>
 
+      <RevealUp>
+        <BrandsSection />
+      </RevealUp>
+
+      <Collections />
+
+      <RevealUp>
         <JustForYou />
+      </RevealUp>
+      <RevealUp>
         <TrendingTags />
+      </RevealUp>
+      <RevealUp>
         <VelvraSection />
+      </RevealUp>
+      <RevealUp>
         <FollowUsSection />
-      </Skeleton>
+      </RevealUp>
+      {/* </Skeleton> */}
     </>
   );
 }

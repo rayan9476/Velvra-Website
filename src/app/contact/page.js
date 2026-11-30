@@ -6,6 +6,7 @@ import {
   TwitterIcon,
 } from "@/app/components/icons/ContactIcons";
 import SectionHeading from "../components/SectionHeading";
+import RevealUp from "../components/RevealUp";
 
 const contacts = [
   {
@@ -49,21 +50,23 @@ export default function ContactPage() {
     <div className="bg-white min-h-screen font-[Tenor_Sans] font-normal px-2.5  md:px-4 lg:px-5 pt-4 md:pt-5 lg:pt-6 xl:pt-7 2xl:pt-8 3xl:pt-10   ">
       <div className="px-4 md:px-10 lg:px-20 xl:px-36 2xl:px-56 pt-10 md:pt-14 lg:pt-16 pb-16 md:pb-20">
         {/* Heading */}
+        <RevealUp>
+          <SectionHeading title={"   contact us"} />
 
-        <SectionHeading title={"   contact us"} />
+          {/* Contact Sections */}
 
-        {/* Contact Sections */}
-        <div className="flex flex-col gap-10 md:gap-12 lg:gap-14">
-          {contacts.map((contact, index) => (
-            <ContactSection
-              key={contact.id}
-              icon={contact.icon}
-              text={contact.text}
-              buttonText={contact.buttonText}
-              buttonLink={contact.buttonLink}
-            />
-          ))}
-        </div>
+          <div className="flex flex-col gap-10 md:gap-12 lg:gap-14">
+            {contacts.map((contact, index) => (
+              <ContactSection
+                key={contact.id}
+                icon={contact.icon}
+                text={contact.text}
+                buttonText={contact.buttonText}
+                buttonLink={contact.buttonLink}
+              />
+            ))}
+          </div>
+        </RevealUp>
       </div>
     </div>
   );

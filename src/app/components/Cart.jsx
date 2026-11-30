@@ -1,104 +1,107 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useRef, useEffect } from "react";
 import useSlideAnimation from "../hooks/useSlideAnimation";
 import CartFooter from "./CartFooter";
 import CartHeader from "./CartHeader";
 import CartContent from "./CartContent";
-import { useCart } from "@/app/components/contexts/CartContext";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchCart, updateCartItem } from "../lib/services";
-import { setError, setItems, setLoading } from "../redux/features/CartSlice";
+import { fetchCart, updateCartItem, removeCartItem } from "../lib/services";
+import {
+  setItems,
+  setLastFetched,
+  setLoading,
+} from "../redux/features/CartSlice";
 
-const initialItems = [
-  {
-    id: 1,
-    brand: "LAMEREI",
-    name: "Recycle Boucle Knit Cardigan Pink",
-    price: 120,
-    qty: 1,
-    image:
-      "https://images.unsplash.com/photo-1659522761084-79196b64abe4?q=80&w=300&auto=format&fit=crop",
-  },
-  {
-    id: 2,
-    brand: "5252 BY O!OI",
-    name: "2021 Signature Sweatshirt [NAVY]",
-    price: 120,
-    qty: 1,
-    image:
-      "https://images.unsplash.com/photo-1666635228066-b2638dbe6503?q=80&w=300&auto=format&fit=crop",
-  },
-];
-
-// export default function Cart({ isCartOpen, setIsCartOpen }) {
 export default function Cart() {
-  const { isCartOpen, setIsCartOpen } = useCart();
-
   const dispatch = useDispatch();
 
-  const { items, isLoading, error } = useSelector((state) => state.cart);
+  const { items, lastFetched, isLoading } = useSelector(
+    (state) => state.cart,
+  );
 
-  // const [items, setItems] = useState(initialItems);
+  const { isCartOpen } = useSelector((state) => state.cartContext);
 
   const updateQty = async (id, delta) => {
-    const data = await updateCartItem(id, delta);
+    const item = items.find(
+      (i) => String(i.id) === String(id) || String(i.product_id) === String(id),
+    );
+    if (!item) return;
 
-    console.log("kkkk", data);
+    const newQty = item.qty + delta;
+
+    try {
+      await updateCartItem(item.product_id || item.id, newQty);
+    } catch {
+      // Local state update proceeds even if API is offline
+    }
 
     dispatch(
       setItems(
         items
-          .map((item) =>
-            item.id === id ? { ...item, qty: item.qty + delta } : item,
+          .map((i) =>
+            String(i.id) === String(id) || (!i.id && String(i.product_id) === String(id))
+              ? { ...i, qty: i.qty + delta }
+              : i,
           )
-          .filter((item) => item.qty > 0),
+          .filter((i) => i.qty > 0),
       ),
     );
   };
 
-  const removeItem = (id) =>
-    dispatch(setItems(items.filter((i) => i.id !== id)));
+  const removeItem = async (id) => {
+    try {
+      await removeCartItem(id);
+    } catch {
+      // Local state update
+    }
+    dispatch(setItems(items.filter((i) => String(i.id) !== String(id))));
+  };
 
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const subtotal = items.reduce((sum, i) => sum + (Number(i.price) || 0) * (Number(i.qty) || 1), 0);
   const isEmpty = items.length === 0;
 
   const cartRef = useRef(null);
-  // Custom hook to handle slide animation start here
   useSlideAnimation(isCartOpen, cartRef, "left");
-  // Custom hook to handle slide animation ends here
 
   useEffect(() => {
     const load = async () => {
       try {
+        const now = Date.now();
+        if (
+          items.length > 0 &&
+          lastFetched &&
+          now - lastFetched < 5 * 60 * 1000
+        ) {
+          return;
+        }
+
         dispatch(setLoading());
         const data = await fetchCart();
 
-        const mapped = data.cartItems.map((o) => ({
-          id: o.id,
-          brand: "VELVRA",
-          name: o.name,
-          price: o.price,
-          qty: o.quantity,
-          image: o.image,
-        }));
+        if (data && data.cartItems && data.cartItems.length > 0) {
+          const mapped = data.cartItems.map((o) => ({
+            id: o.id,
+            brand: "VELVRA",
+            name: o.name,
+            price: Number(o.price),
+            qty: Number(o.quantity),
+            image: o.image,
+            product_id: o.product_id,
+            size: o.size || "M",
+            color: o.color || "#111111",
+          }));
 
-        dispatch(setItems(mapped));
+          dispatch(setItems(mapped));
+        }
 
-        sethellow(data);
-      } catch (err) {
-        dispatch(setError("Error loading orders:", err));
+        dispatch(setLastFetched(now));
+      } catch {
+        // Guest user or offline, keep local state
       }
     };
 
     load();
   }, []);
-
-  // useEffect(() => {
-  //   console.log("data", hellow);
-  // }, [hellow]);
-
-  if (isLoading) return <p>Loading...</p>;
-  if (error) return <p>{error}</p>;
 
   return (
     <div
@@ -115,7 +118,7 @@ export default function Cart() {
           w-full   
           h-full shadow-2xl font-[Tenor_Sans] font-normal"
       >
-        <CartHeader setIsCartOpen={setIsCartOpen} />
+        <CartHeader />
 
         <CartContent
           isEmpty={isEmpty}
@@ -124,11 +127,7 @@ export default function Cart() {
           updateQty={updateQty}
         />
 
-        <CartFooter
-          isEmpty={isEmpty}
-          subtotal={subtotal}
-          setIsCartOpen={setIsCartOpen}
-        />
+        <CartFooter isEmpty={isEmpty} subtotal={subtotal} link="/checkout" />
       </aside>
     </div>
   );

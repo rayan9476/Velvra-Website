@@ -7,76 +7,130 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  setJustForYouProducts,
+  setLastFetched,
+  setLoading,
+  setError,
+} from "../redux/features/JustForYouSlice";
+import { useEffect } from "react";
+import { fetchProductsWithLimit } from "../lib/services";
 
-const forYouProducts = [
-  {
-    id: 1,
-    image:
-      "https://images.unsplash.com/photo-1659522761084-79196b64abe4?q=80&w=600&auto=format&fit=crop",
-    name: "21WN Reversible Angora Cardigan",
-    price: "120",
-    category: "Apparel",
-  },
-  {
-    id: 2,
-    image:
-      "https://images.unsplash.com/photo-1666635228066-b2638dbe6503?q=80&w=600&auto=format&fit=crop",
-    name: "Silk Wrap Midi Dress",
-    price: "240",
-    category: "Dress",
-  },
-  {
-    id: 3,
-    image:
-      "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?q=80&w=600&auto=format&fit=crop",
-    name: "Linen Oversized Blazer",
-    price: "185",
-    category: "Apparel",
-  },
-  {
-    id: 4,
-    image:
-      "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?q=80&w=600&auto=format&fit=crop",
-    name: "Cashmere Turtleneck Knit",
-    price: "310",
-    category: "Tshirt",
-  },
+// const forYouProducts = [
+//   {
+//     id: 1,
+//     image:
+//       "https://images.unsplash.com/photo-1659522761084-79196b64abe4?q=80&w=600&auto=format&fit=crop",
+//     name: "21WN Reversible Angora Cardigan",
+//     price: "120",
+//     category: "Apparel",
+//   },
+//   {
+//     id: 2,
+//     image:
+//       "https://images.unsplash.com/photo-1666635228066-b2638dbe6503?q=80&w=600&auto=format&fit=crop",
+//     name: "Silk Wrap Midi Dress",
+//     price: "240",
+//     category: "Dress",
+//   },
+//   {
+//     id: 3,
+//     image:
+//       "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?q=80&w=600&auto=format&fit=crop",
+//     name: "Linen Oversized Blazer",
+//     price: "185",
+//     category: "Apparel",
+//   },
+//   {
+//     id: 4,
+//     image:
+//       "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?q=80&w=600&auto=format&fit=crop",
+//     name: "Cashmere Turtleneck Knit",
+//     price: "310",
+//     category: "Tshirt",
+//   },
 
-  {
-    id: 5,
-    image:
-      "https://images.unsplash.com/photo-1659522761084-79196b64abe4?q=80&w=600&auto=format&fit=crop",
-    name: "21WN Reversible Angora Cardigan",
-    price: "120",
-    category: "Bag",
-  },
-  {
-    id: 6,
-    image:
-      "https://images.unsplash.com/photo-1666635228066-b2638dbe6503?q=80&w=600&auto=format&fit=crop",
-    name: "Silk Wrap Midi Dress",
-    price: "240",
-    category: "Dress",
-  },
-  {
-    id: 7,
-    image:
-      "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?q=80&w=600&auto=format&fit=crop",
-    name: "Linen Oversized Blazer",
-    price: "185",
-    category: "Bag",
-  },
-  {
-    id: 8,
-    image:
-      "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?q=80&w=600&auto=format&fit=crop",
-    name: "Cashmere Turtleneck Knit",
-    price: "310",
-    category: "Tshirt",
-  },
-];
+//   {
+//     id: 5,
+//     image:
+//       "https://images.unsplash.com/photo-1659522761084-79196b64abe4?q=80&w=600&auto=format&fit=crop",
+//     name: "21WN Reversible Angora Cardigan",
+//     price: "120",
+//     category: "Bag",
+//   },
+//   {
+//     id: 6,
+//     image:
+//       "https://images.unsplash.com/photo-1666635228066-b2638dbe6503?q=80&w=600&auto=format&fit=crop",
+//     name: "Silk Wrap Midi Dress",
+//     price: "240",
+//     category: "Dress",
+//   },
+//   {
+//     id: 7,
+//     image:
+//       "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?q=80&w=600&auto=format&fit=crop",
+//     name: "Linen Oversized Blazer",
+//     price: "185",
+//     category: "Bag",
+//   },
+//   {
+//     id: 8,
+//     image:
+//       "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?q=80&w=600&auto=format&fit=crop",
+//     name: "Cashmere Turtleneck Knit",
+//     price: "310",
+//     category: "Tshirt",
+//   },
+// ];
 
 function JustForYou() {
+  const dispatch = useDispatch();
+
+  const { products, lastFetched, isLoading, error } = useSelector(
+    (state) => state.justForYou,
+  );
+
+  useEffect(() => {
+    const loadProducts = async () => {
+      try {
+        const now = Date.now();
+
+        if (
+          products.length > 0 &&
+          lastFetched &&
+          now - lastFetched < 5 * 60 * 1000
+        ) {
+          return;
+        }
+
+        dispatch(setLoading());
+
+        const data = await fetchProductsWithLimit(8);
+
+        const mapped = data.map((product) => ({
+          id: product.id,
+          image: product.image,
+          name: product.name,
+          price: product.price,
+          category: product.category,
+          subcategory: product.subcategory,
+        }));
+
+        dispatch(setJustForYouProducts(mapped));
+        dispatch(setLastFetched(now));
+      } catch (err) {
+        dispatch(setError(err.message || "Something went wrong"));
+      }
+    };
+
+    loadProducts();
+  }, []);
+
+  if (isLoading) return <p>...loading</p>;
+  if (error) return <p>...error</p>;
+
   return (
     <>
       <section
@@ -104,15 +158,15 @@ function JustForYou() {
               clickable: true,
               renderBullet: (index, className) => {
                 return `
-              <span className="${className}">
-                <span className="dot-inactive">
+              <span class="${className}">
+                <span class="dot-inactive">
                   <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
                     <rect x="4" y="0.353553" width="5.15685" height="5.15685"
                       transform="rotate(45 4 0.353553)"
                       stroke="#888888" strokeWidth="0.5"/>
                   </svg>
                 </span>
-                <span className="dot-active">
+                <span class="dot-active">
                   <svg width="8" height="8" viewBox="0 0 8 8" fill="none">
                     <rect x="4" width="5.65685" height="5.65685"
                       transform="rotate(45 4 0)" fill="#888888"/>
@@ -127,7 +181,7 @@ function JustForYou() {
             className="!pb-12 lg:!pb-16 2xl:!pb-20 3xl:!pb-24  "
             aria-label="Product carousel"
           >
-            {forYouProducts.map((p) => (
+            {products.map((p) => (
               <SwiperSlide className="!w-auto " key={p.id}>
                 <ProductCards
                   {...p}

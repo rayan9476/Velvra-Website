@@ -1,12 +1,25 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useDispatch } from "react-redux";
+import { setSearchQuery } from "../redux/features/ProductsSlice";
 import DividerSVG from "./DividerSVG";
 import { brands } from "./icons/BrandsSectionIcons";
 
 export default function BrandsSection() {
+  const router = useRouter();
+  const dispatch = useDispatch();
+
+  const handleBrandClick = (label) => {
+    if (!label) return;
+    dispatch(setSearchQuery(label));
+    router.push(`/products?search=${encodeURIComponent(label)}`);
+  };
+
   return (
     <>
       <section
         aria-labelledby="brands-section-title"
-        className="flex flex-col items-center justify-center   w-full px-2.5 md:px-4 lg:px-5 py-8 md:py-16 lg:py-20 xl:py-24 2xl:py-28 3xl:py-32"
+        className="flex flex-col items-center justify-center   w-full px-2.5 md:px-4 lg:px-5 py-8 md:py-16 lg:py-20 xl:py-24 2xl:py-28 3xl:pb-32"
       >
         <h2 id="brands-section-title" className="sr-only">
           Featured Brands
@@ -17,6 +30,7 @@ export default function BrandsSection() {
             <button
               key={brand.id}
               type="button"
+              onClick={() => handleBrandClick(brand.label)}
               aria-label={brand.label}
               className="flex items-center justify-center
               w-[80px] md:w-[100px] lg:w-[120px] xl:w-[140px] 2xl:w-[160px]

@@ -1,16 +1,18 @@
 import OnloadFadeIn from "./OnloadFadeIn";
 import DividerSVG from "./DividerSVG";
-import { useState } from "react";
 import AddButton from "./AddButton";
+import { useDispatch, useSelector } from "react-redux";
+import { setEmail, setSubmitted } from "../redux/features/SignUpSlice";
 
 function SignUpSection() {
-  const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const dispatch = useDispatch();
+
+  const { email, submitted } = useSelector((state) => state.signUp);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (email) setSubmitted(true);
-    setEmail("");
+    if (email) dispatch(setSubmitted(true));
+    dispatch(setEmail(""));
   };
 
   return (
@@ -52,7 +54,7 @@ function SignUpSection() {
                 aria-required="true"
                 aria-label="Email address"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => dispatch(setEmail(e.target.value))}
                 placeholder="Email address"
                 className="font-[Tenor_Sans]    font-normal w-full  text-[14px] md:text-[15px] lg:text-[16px] tracking-wide py-3 md:py-4 outline-none border-none        
                      text-gray-500            

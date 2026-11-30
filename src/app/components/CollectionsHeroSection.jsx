@@ -2,7 +2,6 @@ import Image from "next/image";
 import FadeIn from "./FadeIn";
 
 function CollectionsHeroSection({ collection }) {
-  console.log("Collection:", collection.title);
   return (
     <FadeIn>
       <figure

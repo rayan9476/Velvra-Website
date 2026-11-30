@@ -1,13 +1,48 @@
 "use client";
-import { useState } from "react";
-import DividerSVG from "@/app/components/DividerSVG";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { z } from "zod";
 import CartFooter from "@/app/components/CartFooter";
 import ShippingAddress from "@/app/components/ShippingAddress";
 import CartContent from "@/app/components/CartContent";
 import PaymentMethod from "@/app/components/PaymentMethods";
 import ShippingMethod from "@/app/components/ShippingMethods";
-import PaymentSuccessModal from "@/app/components/PaymentSuccessModal";
 import SectionHeading from "@/app/components/SectionHeading";
+import PaymentSuccessModal from "@/app/components/PaymentSuccessModal";
+import PaymentFailedModal from "@/app/components/PaymentFailedModal";
+import JazzCashModal from "@/app/components/JazzCashModal";
+import { useDispatch, useSelector } from "react-redux";
+import { clearCart, setItems, setLastOrder } from "@/app/redux/features/CartSlice";
+import { placeOrder } from "@/app/lib/services";
+import { resetRating } from "@/app/redux/features/PaymentSuccessModalSlice";
+import {
+  setAddresses,
+  setCart,
+  setEditForm,
+  setEditingId,
+  setNewAddress,
+  setPaymentOpen,
+  setSelectedAddress,
+  setSelectedPayment,
+  setSelectedShipping,
+  setShippingOpen,
+  setShowAddForm,
+} from "@/app/redux/features/checkoutAddressSlice";
+
+const addressSchema = z.object({
+  id: z.any().refine((val) => val !== null && val !== undefined, {
+    message: "Please fill in your address",
+  }),
+  street: z.string().trim().min(1, { message: "Please fill in your address" }),
+  city: z.string().trim().min(1, { message: "Please fill in your address" }),
+  phone: z.string().trim().min(1, { message: "Please fill in your address" }),
+});
+
+const shippingSchema = z.string().min(1, { message: "Please select a delivery method" });
+
+const paymentSchema = z.enum(["cod", "card", "jazzcash", "stripe"], {
+  errorMap: () => ({ message: "Please select a payment method" }),
+});
 
 const savedAddresses = [
   {
@@ -27,29 +62,8 @@ const shippingMethods = [
 
 const paymentMethods = [
   { id: "cod", label: "Cash on Delivery" },
-  { id: "card", label: "Credit / Debit Card" },
+  { id: "card", label: "Credit / Debit Card", link: "checkout/payment" },
   { id: "jazzcash", label: "JazzCash" },
-];
-
-const initialCart = [
-  {
-    id: 1,
-    brand: "VELVRA",
-    name: "Luxury Boucle Knit Cardigan Black",
-    price: 120,
-    qty: 1,
-    image:
-      "https://images.unsplash.com/photo-1548624313-0396a54c3b9d?w=300&q=80",
-  },
-  {
-    id: 2,
-    brand: "VELVRA",
-    name: "Silk Draped Midi Dress",
-    price: 180,
-    qty: 1,
-    image:
-      "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=300&q=80",
-  },
 ];
 
 function SectionLabel({ text }) {
@@ -75,21 +89,51 @@ export default function CheckoutAddressPage({
   PaymentMethods = true,
   CardContent = false,
 }) {
-  const [selectedAddress, setSelectedAddress] = useState(savedAddresses[0].id);
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [selectedShipping, setSelectedShipping] = useState("pickup");
-  const [shippingOpen, setShippingOpen] = useState(false);
-  const [selectedPayment, setSelectedPayment] = useState("");
-  const [paymentOpen, setPaymentOpen] = useState(false);
-  const [newAddress, setNewAddress] = useState({
-    name: "",
-    street: "",
-    city: "",
-    phone: "",
-  });
-  const [addresses, setAddresses] = useState(savedAddresses);
+  const dispatch = useDispatch();
+  const router = useRouter();
 
-  const total = 240;
+  const { items: cartItems } = useSelector((state) => state.cart);
+  const { form, paymentCards } = useSelector((state) => state.paymentMethod);
+
+  const {
+    selectedAddress,
+    showAddForm,
+    selectedShipping,
+    shippingOpen,
+    selectedPayment,
+    paymentOpen,
+    newAddress,
+    addresses,
+    editingId,
+    editForm,
+    cart,
+    promoApplied,
+  } = useSelector((state) => state.checkoutAddress);
+
+  const [addressError, setAddressError] = useState("");
+  const [shippingError, setShippingError] = useState("");
+  const [paymentError, setPaymentError] = useState("");
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [orderKey, setOrderKey] = useState(0);
+  const [jazzCashOpen, setJazzCashOpen] = useState(false);
+  const [modalState, setModalState] = useState({
+    isOpen: false,
+    type: "success",
+    title: "",
+    message: "",
+    detail: "",
+    paymentId: "",
+    idLabel: "Payment ID",
+  });
+
+  useEffect(() => {
+    if (cartItems && cartItems.length > 0 && cart.length === 0) {
+      dispatch(setCart(cartItems));
+    }
+  }, [cartItems, cart.length, dispatch]);
+
+  const activeCart = cart && cart.length > 0 ? cart : cartItems || [];
 
   const selectedShippingData = shippingMethods.find(
     (m) => m.id === selectedShipping,
@@ -98,47 +142,73 @@ export default function CheckoutAddressPage({
     (m) => m.id === selectedPayment,
   );
 
+  // Clear errors when fixed
+  useEffect(() => {
+    if (addressError) {
+      const addr = addresses.find((a) => a.id === selectedAddress);
+      if (addressSchema.safeParse(addr).success) {
+        setAddressError("");
+      }
+    }
+  }, [selectedAddress, addresses, addressError]);
+
+  useEffect(() => {
+    if (shippingError && selectedShipping) {
+      setShippingError("");
+    }
+  }, [selectedShipping, shippingError]);
+
+  useEffect(() => {
+    if (paymentError && selectedPayment) {
+      setPaymentError("");
+    }
+  }, [selectedPayment, paymentError]);
+
   const handleAddAddress = () => {
     if (!newAddress.street) return;
     const newId = addresses.length + 1;
     const fullName =
       `${newAddress.firstName || ""} ${newAddress.lastName || ""}`.trim();
-    setAddresses((prev) => [
-      ...prev,
-      {
-        id: newId,
-        name: fullName,
-        street: newAddress.street,
-        city: newAddress.city,
-        phone: newAddress.phone,
-      },
-    ]);
-    setSelectedAddress(newId);
-    setShowAddForm(false);
-    setNewAddress({
-      firstName: "",
-      lastName: "",
-      street: "",
-      city: "",
-      phone: "",
-    });
-  };
 
-  const [editingId, setEditingId] = useState(null);
-  const [editForm, setEditForm] = useState({});
+    dispatch(
+      setAddresses([
+        ...addresses,
+        {
+          id: newId,
+          name: fullName || "New Address",
+          street: newAddress.street,
+          city: newAddress.city,
+          phone: newAddress.phone,
+        },
+      ]),
+    );
+
+    dispatch(setSelectedAddress(newId));
+    dispatch(setShowAddForm(false));
+    setAddressError("");
+    dispatch(
+      setNewAddress({
+        firstName: "",
+        lastName: "",
+        street: "",
+        city: "",
+        phone: "",
+      }),
+    );
+  };
 
   const handleEdit = (addr) => {
     const parts = addr.name.split(" ");
-
-    setEditingId(addr.id);
-
-    setEditForm({
-      firstName: parts[0] || "",
-      lastName: parts.slice(1).join(" ") || "",
-      street: addr.street,
-      city: addr.city,
-      phone: addr.phone,
-    });
+    dispatch(setEditingId(addr.id));
+    dispatch(
+      setEditForm({
+        firstName: parts[0] || "",
+        lastName: parts.slice(1).join(" ") || "",
+        street: addr.street,
+        city: addr.city,
+        phone: addr.phone,
+      }),
+    );
   };
 
   const handleSaveEdit = (id) => {
@@ -146,130 +216,424 @@ export default function CheckoutAddressPage({
 
     const fullName = `${editForm.firstName} ${editForm.lastName}`.trim();
 
-    setAddresses((prev) =>
-      prev.map((a) =>
-        a.id === id
-          ? {
-              ...a,
-              name: fullName,
-              street: editForm.street,
-              city: editForm.city,
-              phone: editForm.phone,
-            }
-          : a,
+    dispatch(
+      setAddresses(
+        addresses.map((a) =>
+          a.id === id
+            ? {
+                ...a,
+                name: fullName,
+                street: editForm.street,
+                city: editForm.city,
+                phone: editForm.phone,
+              }
+            : a,
+        ),
       ),
     );
-    setEditingId(null);
-  };
 
-  // cart conetnt states
-  const [cart, setCart] = useState(initialCart);
-  const [promoApplied, setPromoApplied] = useState(false);
+    dispatch(setEditingId(null));
+    setAddressError("");
+  };
 
   const updateQty = (id, delta) => {
-    setCart((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              qty: Math.max(1, item.qty + delta),
-            }
-          : item,
-      ),
+    const updated = activeCart.map((item) =>
+      String(item.id) === String(id) || String(item.product_id) === String(id)
+        ? {
+            ...item,
+            qty: Math.max(1, item.qty + delta),
+          }
+        : item,
     );
+    dispatch(setCart(updated));
+    dispatch(setItems(updated));
   };
 
-  const removeItem = (id) => setCart((prev) => prev.filter((i) => i.id !== id));
+  const removeItem = (id) => {
+    const updated = activeCart.filter((i) => String(i.id) !== String(id));
+    dispatch(setCart(updated));
+    dispatch(setItems(updated));
+  };
 
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const subtotal = activeCart.reduce(
+    (sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1),
+    0,
+  );
   const discount = promoApplied ? subtotal * 0.1 : 0;
-  const delivery = 0;
-  const Cardtotal = subtotal - discount + delivery;
+  const delivery =
+    selectedShipping === "express" ? 15 : selectedShipping === "standard" ? 5 : 0;
+  const total = subtotal - discount + delivery;
+
+  const handleProceedToOrder = () => {
+    const currentAddr = addresses.find((a) => a.id === selectedAddress);
+    const addrRes = addressSchema.safeParse(currentAddr);
+    const shipRes = shippingSchema.safeParse(selectedShipping);
+
+    let hasErr = false;
+    if (!addrRes.success) {
+      setAddressError("Please fill in your address");
+      hasErr = true;
+    } else {
+      setAddressError("");
+    }
+
+    if (!shipRes.success) {
+      setShippingError("Please select a delivery method");
+      hasErr = true;
+    } else {
+      setShippingError("");
+    }
+
+    if (hasErr) return;
+    router.push("/checkout/placeorder");
+  };
+
+  const handlePlaceOrder = async () => {
+    if (isSubmitting) return;
+
+    const payRes = paymentSchema.safeParse(selectedPayment);
+    if (!payRes.success) {
+      setPaymentError("Please select a payment method");
+      return;
+    }
+    setPaymentError("");
+
+    // Reset stale rating/review state from previous orders
+    dispatch(resetRating());
+    // Bump orderKey so modals remount fresh
+    const newKey = Date.now();
+    setOrderKey(newKey);
+    // Clear any persisted lastOrder so old data doesn't bleed through
+    dispatch(setLastOrder(null));
+
+    const pm =
+      selectedPayment === "card"
+        ? "card"
+        : selectedPayment === "jazzcash"
+          ? "jazzcash"
+          : "cashondelivery";
+
+    // JazzCash: open the two-step modal — do NOT set isSubmitting yet
+    if (pm === "jazzcash") {
+      setJazzCashOpen(true);
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    // Card: simulated processing
+    if (pm === "card") {
+      const enteredCard = form?.number || "";
+      const savedCard = paymentCards && paymentCards.length > 0 ? paymentCards[paymentCards.length - 1]?.number : "";
+      const cardDigits = (enteredCard || savedCard || "").replace(/\D/g, "");
+
+      // Stripe test decline card is 4000 0000 0000 0002 or any test number ending with 0002
+      const isDeclined = cardDigits.endsWith("0002") || cardDigits === "4000000000000002";
+
+      // Simulated network processing delay
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      if (isDeclined) {
+        setIsSubmitting(false);
+        setModalState({
+          isOpen: true,
+          type: "failed",
+          title: "Payment Failed",
+          message: "Your card was declined.",
+          detail: "Please check your card details or try a different payment method.",
+        });
+        return;
+      }
+    }
+
+    await finishPlaceOrder(pm);
+  };
+
+  // Shared order-save logic used by card, COD, and JazzCash success callback
+  const finishPlaceOrder = async (pm) => {
+    let res = null;
+    try {
+      res = await placeOrder(pm, activeCart);
+    } catch (err) {
+      setIsSubmitting(false);
+      setModalState({
+        isOpen: true,
+        type: "failed",
+        title: pm === "cashondelivery" ? "Order Failed" : "Payment Failed",
+        message: pm === "cashondelivery" ? "Failed to place your order." : "Failed to process payment.",
+        detail: err?.response?.data?.message || err?.message || "Please check your connection and try again.",
+      });
+      return;
+    }
+
+    setIsSubmitting(false);
+
+    const date = new Date();
+    const dateStr =
+      date.getFullYear().toString() +
+      String(date.getMonth() + 1).padStart(2, "0") +
+      String(date.getDate()).padStart(2, "0");
+    const fallbackId = Math.floor(10000 + Math.random() * 90000);
+    const orderNumber = res?.orderNumber || `VLV-${dateStr}-${fallbackId}`;
+    const status = pm === "cashondelivery" || pm === "cod" ? "pending" : "processing";
+
+    const savedOrder = {
+      id: res?.orderId || fallbackId,
+      order_number: orderNumber,
+      items: activeCart,
+      total: total,
+      total_price: subtotal,
+      final_total: total,
+      payment_method: pm,
+      status: status,
+      created_at: date.toISOString(),
+    };
+
+    dispatch(setLastOrder(savedOrder));
+    try {
+      localStorage.setItem("velvra_last_order", JSON.stringify(savedOrder));
+      const existingOrders = JSON.parse(localStorage.getItem("velvra_orders") || "[]");
+      localStorage.setItem("velvra_orders", JSON.stringify([savedOrder, ...existingOrders]));
+    } catch {}
+
+    // Show appropriate success modal (cart is NOT cleared until modal is closed)
+    if (pm === "cashondelivery") {
+      setModalState({
+        isOpen: true,
+        type: "success",
+        title: "Order Placed Successfully",
+        message: "Your order has been placed successfully",
+        idLabel: "Order ID",
+        paymentId: orderNumber,
+      });
+    } else {
+      setModalState({
+        isOpen: true,
+        type: "success",
+        title: "Payment Success",
+        message: "Your payment was success",
+        idLabel: "Payment ID",
+        paymentId: orderNumber,
+      });
+    }
+  };
+
+  // JazzCash callbacks
+  const handleJazzCashSuccess = async () => {
+    setJazzCashOpen(false);
+    setIsSubmitting(true);
+    await finishPlaceOrder("jazzcash");
+  };
+
+  const handleJazzCashFailure = (reason) => {
+    setJazzCashOpen(false);
+    setIsSubmitting(false);
+    setModalState({
+      isOpen: true,
+      type: "failed",
+      title: "Payment Failed",
+      message: "JazzCash payment was unsuccessful.",
+      detail: reason || "Please check your mobile number and OTP and try again.",
+    });
+  };
+
+  const handleJazzCashCancel = () => {
+    setJazzCashOpen(false);
+    setIsSubmitting(false);
+  };
+
+  const handleSuccessClose = () => {
+    setModalState((prev) => ({ ...prev, isOpen: false }));
+    dispatch(resetRating());
+    // Clear cart ONLY after success modal closes
+    dispatch(clearCart());
+    dispatch(setCart([]));
+    router.push("/order-success");
+  };
+
+  const handleTryAgain = () => {
+    setModalState((prev) => ({ ...prev, isOpen: false }));
+    dispatch(resetRating());
+    // Stays on payment step, cart is preserved
+  };
+
+  const handleBackToCart = () => {
+    setModalState((prev) => ({ ...prev, isOpen: false }));
+    router.push("/checkout");
+  };
 
   return (
     <div
-      className={`${cart.length === 0 ? "h-screen" : "min-h-screen"} flex flex-col font-[Tenor_Sans] font-normal  pt-4 md:pt-5 lg:pt-6 xl:pt-7 2xl:pt-8 3xl:pt-10  `}
+      className={`${activeCart.length === 0 ? "h-screen" : "min-h-screen"} flex flex-col font-[Tenor_Sans] font-normal pt-4 md:pt-5 lg:pt-6 xl:pt-7 2xl:pt-8 3xl:pt-10`}
     >
       {/* Scrollable Content */}
-      <div className="flex flex-col px-2.5  md:px-4 lg:px-5">
+      <div className="flex flex-col px-2.5 md:px-4 lg:px-5">
         {/* Heading */}
+        <SectionHeading title={CardContent ? "place order" : "checkout"} />
 
-        <SectionHeading title={"checkout"} />
+        {activeCart.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-16 text-[#888888]">
+            <p className="text-[16px] md:text-[18px] uppercase tracking-[2px]">
+              Your cart is empty
+            </p>
+          </div>
+        )}
 
         {/* SHIPPING ADDRESS */}
-        {cart.length > 0 && (
-          <ShippingAddress
-            addresses={addresses}
-            setAddresses={setAddresses}
-            selectedAddress={selectedAddress}
-            setSelectedAddress={setSelectedAddress}
-            editingId={editingId}
-            setEditingId={setEditingId}
-            editForm={editForm}
-            setEditForm={setEditForm}
-            handleSaveEdit={handleSaveEdit}
-            handleEdit={handleEdit}
-            showAddForm={showAddForm}
-            setShowAddForm={setShowAddForm}
-            newAddress={newAddress}
-            setNewAddress={setNewAddress}
-            handleAddAddress={handleAddAddress}
-            SectionLabel={SectionLabel}
-            Card={Card}
-          />
+        {activeCart.length > 0 && (
+          <div>
+            <ShippingAddress
+              addresses={addresses}
+              setAddresses={setAddresses}
+              selectedAddress={selectedAddress}
+              setSelectedAddress={(id) => {
+                dispatch(setSelectedAddress(id));
+                setAddressError("");
+              }}
+              editingId={editingId}
+              setEditingId={setEditingId}
+              editForm={editForm}
+              setEditForm={setEditForm}
+              handleSaveEdit={handleSaveEdit}
+              handleEdit={handleEdit}
+              showAddForm={showAddForm}
+              setShowAddForm={setShowAddForm}
+              newAddress={newAddress}
+              setNewAddress={setNewAddress}
+              handleAddAddress={handleAddAddress}
+              SectionLabel={SectionLabel}
+              Card={Card}
+            />
+            {addressError && (
+              <p className="text-red-500 text-[12px] md:text-[14px] -mt-4 mb-5 tracking-wide font-normal">
+                {addressError}
+              </p>
+            )}
+          </div>
         )}
 
         {/* SHIPPING METHOD */}
         {ShippingMethods && (
-          <ShippingMethod
-            shippingOpen={shippingOpen}
-            setShippingOpen={setShippingOpen}
-            selectedShipping={selectedShipping}
-            setSelectedShipping={setSelectedShipping}
-            selectedShippingData={selectedShippingData}
-            shippingMethods={shippingMethods}
-            SectionLabel={SectionLabel}
-            Card={Card}
-          />
+          <div>
+            <ShippingMethod
+              shippingOpen={shippingOpen}
+              setShippingOpen={setShippingOpen}
+              selectedShipping={selectedShipping}
+              setSelectedShipping={(id) => {
+                dispatch(setSelectedShipping(id));
+                setShippingError("");
+              }}
+              selectedShippingData={selectedShippingData}
+              shippingMethods={shippingMethods}
+              SectionLabel={SectionLabel}
+              Card={Card}
+            />
+            {shippingError && (
+              <p className="text-red-500 text-[12px] md:text-[14px] -mt-4 mb-5 tracking-wide font-normal">
+                {shippingError}
+              </p>
+            )}
+          </div>
         )}
-        {/* PAYMENT METHOD */}
 
-        {cart.length > 0 && PaymentMethods && (
-          <PaymentMethod
-            paymentOpen={paymentOpen}
-            setPaymentOpen={setPaymentOpen}
-            selectedPayment={selectedPayment}
-            setSelectedPayment={setSelectedPayment}
-            selectedPaymentData={selectedPaymentData}
-            paymentMethods={paymentMethods}
-            SectionLabel={SectionLabel}
-            Card={Card}
-          />
+        {/* PAYMENT METHOD */}
+        {activeCart.length > 0 && PaymentMethods && (
+          <div>
+            <PaymentMethod
+              paymentOpen={paymentOpen}
+              setPaymentOpen={setPaymentOpen}
+              selectedPayment={selectedPayment}
+              setSelectedPayment={(id) => {
+                dispatch(setSelectedPayment(id));
+                setPaymentError("");
+              }}
+              selectedPaymentData={selectedPaymentData}
+              paymentMethods={paymentMethods}
+              SectionLabel={SectionLabel}
+              Card={Card}
+            />
+            {paymentError && (
+              <p className="text-red-500 text-[12px] md:text-[14px] -mt-4 mb-5 tracking-wide font-normal">
+                {paymentError}
+              </p>
+            )}
+          </div>
         )}
       </div>
 
       {CardContent && (
         <CartContent
-          isEmpty={cart.length === 0}
-          items={cart}
+          isEmpty={activeCart.length === 0}
+          items={activeCart}
           removeItem={removeItem}
           updateQty={updateQty}
-          emptyText="Your checkout is empty."
+          emptyText="Your order is empty."
           className="overflow-none"
         />
       )}
 
-      {/*  BOTTOM */}
+      {/* BOTTOM ACTION */}
       <CartFooter
-        isEmpty={CardContent ? cart.length === 0 : addresses.length === 0}
-        subtotal={CardContent ? Cardtotal : total}
-        setIsCartOpen={null} // No cart toggle on checkout page
+        isEmpty={activeCart.length === 0}
+        subtotal={total}
+        setIsCartOpen={null}
         subtotalText={"Total"}
         emptyTextbtn={"Continue Shopping"}
-        notemptyTextbtn={" Place Order"}
-        shippingText={false} // Hide shipping text on checkout page
-        className="relative pt-0 bg-white"
+        notemptyTextbtn={
+          isSubmitting
+            ? selectedPayment === "cod"
+              ? "Placing Order..."
+              : "Processing Payment..."
+            : CardContent
+              ? "Place Order"
+              : "Proceed to Order"
+        }
+        shippingText={false}
+        className={`relative pt-0 bg-white ${isSubmitting ? "pointer-events-none opacity-60" : ""}`}
+        link={null}
+        onAction={
+          isSubmitting
+            ? () => {}
+            : CardContent
+              ? handlePlaceOrder
+              : handleProceedToOrder
+        }
       />
+
+      {/* JAZZCASH MODAL */}
+      <JazzCashModal
+        isOpen={jazzCashOpen}
+        onSuccess={handleJazzCashSuccess}
+        onFailure={handleJazzCashFailure}
+        onCancel={handleJazzCashCancel}
+      />
+
+      {/* SUCCESS MODAL (Online or COD) */}
+      {modalState.isOpen && modalState.type === "success" && (
+        <PaymentSuccessModal
+          key={orderKey}
+          isOpen={modalState.isOpen}
+          onClose={handleSuccessClose}
+          paymentId={modalState.paymentId}
+          title={modalState.title}
+          message={modalState.message}
+          idLabel={modalState.idLabel}
+        />
+      )}
+
+      {/* FAILED MODAL */}
+      {modalState.isOpen && modalState.type === "failed" && (
+        <PaymentFailedModal
+          key={orderKey}
+          isOpen={modalState.isOpen}
+          onClose={handleTryAgain}
+          onTryAgain={handleTryAgain}
+          onBackToCart={handleBackToCart}
+          title={modalState.title}
+          message={modalState.message}
+          detail={modalState.detail}
+        />
+      )}
     </div>
   );
 }

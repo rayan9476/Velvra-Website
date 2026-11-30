@@ -11,6 +11,11 @@ export const productsSlice = createSlice({
     active: false,
 
     products: [],
+    defaultGender: "",
+    defaultCategory: "All apparel",
+    defaultSubcategory: "",
+    searchQuery: "",
+    lastFetched: null,
     isLoading: true,
     error: null,
   },
@@ -42,6 +47,29 @@ export const productsSlice = createSlice({
       state.error = null;
     },
 
+    setdefaultGender(state, action) {
+      state.defaultGender = action.payload;
+    },
+
+    setdefaultCategory(state, action) {
+      state.defaultCategory = action.payload;
+    },
+
+    setdefaultSubcategory(state, action) {
+      state.defaultSubcategory = action.payload;
+    },
+
+    setSearchQuery: (state, action) => {
+      state.searchQuery = action.payload;
+      state.page = 1;
+    },
+
+    setLastFetched(state, action) {
+      state.lastFetched = action.payload;
+      state.isLoading = false;
+      state.error = null;
+    },
+
     setLoading(state) {
       state.isLoading = true;
       state.error = null;
@@ -61,6 +89,11 @@ export const {
   setGridCols,
   setActive,
   setProducts,
+  setdefaultGender,
+  setdefaultCategory,
+  setdefaultSubcategory,
+  setSearchQuery,
+  setLastFetched,
   setLoading,
   setError,
 } = productsSlice.actions;

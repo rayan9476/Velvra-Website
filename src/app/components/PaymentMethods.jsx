@@ -1,5 +1,8 @@
-import { MdRadioButtonChecked, MdRadioButtonUnchecked } from "react-icons/md";
+"use client";
 
+import { MdRadioButtonChecked, MdRadioButtonUnchecked } from "react-icons/md";
+import { useRouter } from "next/navigation";
+import { useDispatch } from "react-redux";
 function PaymentMethods({
   paymentOpen,
   setPaymentOpen,
@@ -10,6 +13,10 @@ function PaymentMethods({
   SectionLabel,
   Card,
 }) {
+  const router = useRouter();
+
+  const dispatch = useDispatch();
+
   return (
     <>
       <div className="mb-6 md:mb-8">
@@ -18,7 +25,8 @@ function PaymentMethods({
         <Card>
           <button
             type="button"
-            onClick={() => setPaymentOpen(!paymentOpen)}
+            // onClick={() => setPaymentOpen(!paymentOpen)}
+            onClick={() => dispatch(setPaymentOpen(!paymentOpen))}
             aria-expanded={paymentOpen}
             aria-controls="payment-method-list"
             className="flex items-center justify-between w-full cursor-pointer group "
@@ -53,8 +61,12 @@ function PaymentMethods({
                 <button
                   key={method.id}
                   onClick={() => {
-                    setSelectedPayment(method.id);
-                    setPaymentOpen(false);
+                    // setSelectedPayment(method.id);
+                    dispatch(setSelectedPayment(method.id));
+                    // setPaymentOpen(false);
+                    dispatch(setPaymentOpen(false));
+
+                    if (method.link) router.push("/checkout/payment");
                   }}
                   role="radio"
                   aria-checked={selectedPayment === method.id}

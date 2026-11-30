@@ -4,6 +4,7 @@ export const heroCarouselSlice = createSlice({
   name: "heroCarousel",
   initialState: {
     slides: [],
+    lastFetched: null,
     loading: "false",
     error: null,
   },
@@ -12,6 +13,12 @@ export const heroCarouselSlice = createSlice({
     setSlides(state, action) {
       state.slides = action.payload;
       ((state.loading = false), (state.error = false));
+    },
+
+    setLastFetched(state, action) {
+      state.lastFetched = action.payload;
+      state.loading = false;
+      state.error = null;
     },
 
     setLoading(state, action) {
@@ -26,6 +33,7 @@ export const heroCarouselSlice = createSlice({
   },
 });
 
-export const { setSlides, setLoading, setError } = heroCarouselSlice.actions;
+export const { setSlides, setLastFetched, setLoading, setError } =
+  heroCarouselSlice.actions;
 
 export default heroCarouselSlice.reducer;

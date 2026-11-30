@@ -1,12 +1,11 @@
 import { gsap } from "gsap";
-import { useEffect } from "react";
 
 export default function useMenuAnimation(ref) {
   const openMenu = () => {
     if (typeof window === "undefined") return;
     if (window.innerWidth < 1024) return;
     if (!ref.current) return; // safety check to ensure ref is attached
-
+    gsap.killTweensOf(ref.current);
     gsap.to(ref.current, {
       opacity: 1,
       y: 0,
@@ -19,7 +18,7 @@ export default function useMenuAnimation(ref) {
     if (typeof window === "undefined") return;
     if (window.innerWidth < 1024) return;
     if (!ref.current) return; // safety check to ensure ref is attached
-
+    gsap.killTweensOf(ref.current);
     gsap.to(ref.current, {
       opacity: 0,
       y: -20,

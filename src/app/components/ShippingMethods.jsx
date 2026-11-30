@@ -1,4 +1,5 @@
 import { MdRadioButtonChecked, MdRadioButtonUnchecked } from "react-icons/md";
+import { useDispatch } from "react-redux";
 function ShippingMethods({
   shippingOpen,
   setShippingOpen,
@@ -9,6 +10,8 @@ function ShippingMethods({
   SectionLabel,
   Card,
 }) {
+  const dispatch = useDispatch();
+
   return (
     <>
       <div
@@ -20,7 +23,7 @@ function ShippingMethods({
 
         <Card>
           <button
-            onClick={() => setShippingOpen(!shippingOpen)}
+            onClick={() => dispatch(setShippingOpen(!shippingOpen))}
             aria-expanded={shippingOpen}
             aria-controls="shipping-method-list"
             type="button"
@@ -67,8 +70,9 @@ function ShippingMethods({
                 <button
                   key={method.id}
                   onClick={() => {
-                    setSelectedShipping(method.id);
-                    setShippingOpen(false);
+                    dispatch(setSelectedShipping(method.id));
+
+                    dispatch(setShippingOpen(false));
                   }}
                   className={`flex cursor-pointer group/shipping items-center justify-between py-3 ${i !== shippingMethods.length - 1 ? "border-b border-[#EEEEEE]" : ""}`}
                   type="button"

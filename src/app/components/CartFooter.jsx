@@ -1,17 +1,34 @@
+"use client";
 import Link from "next/link";
 import { ShoppingCartIcon } from "./icons/CartFooterIcons";
+import { useRouter } from "next/navigation";
+import { useDispatch } from "react-redux";
+import { setIsCartOpen } from "../redux/features/CartContextSlice";
 
 function CartFooter({
   isEmpty,
   subtotal,
-  setIsCartOpen,
   subtotalText = "Sub Total",
   emptyTextbtn = "Continue Shopping",
   notemptyTextbtn = "Buy Now",
   shippingText = true,
   className = "pt-2",
   classNameBtn = "py-4",
+  link = "/checkout",
+  onAction,
 }) {
+  const router = useRouter();
+  const dispatch = useDispatch();
+
+  const handleAction = () => {
+    dispatch(setIsCartOpen(false));
+    if (onAction) {
+      onAction();
+    } else if (link) {
+      router.push(link);
+    }
+  };
+
   return (
     <>
       <div className={`   ${className}`}>
@@ -26,7 +43,7 @@ function CartFooter({
                 {subtotalText}
               </span>
               <span className="text-[14px]  md:text-[16px] lg:text-[18px] xl:text-[20px] 2xl:text-[22px] 3xl:text-[24px] text-[#DD8560] tracking-widest">
-                $ {subtotal.toLocaleString()}
+                $ {Number(subtotal || 0).toLocaleString()}
               </span>
             </div>
 
@@ -42,8 +59,8 @@ function CartFooter({
         {/* CTA Button */}
         {isEmpty ? (
           <Link
-            href="/shop"
-            onClick={() => setIsCartOpen(false)}
+            href="/products"
+            onClick={() => dispatch(setIsCartOpen(false))}
             className={`flex items-center justify-center gap-3 w-full ${classNameBtn} cursor-pointer
                 bg-[#0A0A0A] hover:bg-[#DD8560]
                 text-white text-[14px]  md:text-[16px] lg:text-[18px] xl:text-[20px] 2xl:text-[22px] 3xl:text-[24px] tracking-[3px] uppercase
@@ -58,6 +75,7 @@ function CartFooter({
         ) : (
           <button
             type="button"
+            onClick={handleAction}
             className={`flex items-center justify-center gap-3 w-full ${classNameBtn}
                 bg-[#0A0A0A] hover:bg-[#DD8560] cursor-pointer
                 text-white text-[14px] md:text-[16px] lg:text-[18px] xl:text-[20px] 2xl:text-[22px] 3xl:text-[24px] tracking-[3px] uppercase

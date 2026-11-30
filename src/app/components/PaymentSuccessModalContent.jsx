@@ -3,24 +3,30 @@ import SparkleIcon from "./SparkleIcon";
 import ModelCloseButton from "./ModelCloseButton";
 import ratings from "../data/ratings";
 import DividerSVG from "./DividerSVG";
+import { useDispatch, useSelector } from "react-redux";
+import { setSelectedRating } from "../redux/features/PaymentSuccessModalSlice";
 
 function PaymentSuccessModalContent({
   closeModal,
   paymentId,
-  selectedRating,
-  setSelectedRating,
-  showError,
-  submitted,
   handleSubmit,
   handleBackToHome,
+  title = "Payment Success",
+  message = "Your payment was success",
+  idLabel = "Payment ID",
 }) {
+  const dispatch = useDispatch();
+
+  const { selectedRating, submitted, showError } = useSelector(
+    (state) => state.paymentSuccessModal,
+  );
   return (
     <>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="payment-success-title"
-        className="model-content  relative bg-white w-full max-w-[340px] md:max-w-[400px] lg:max-w-[440px] xl:max-w-[480px] 2xl:max-w-[520px] 3xl:max-w-[560px] rounded-sm z-10 overflow-hidden"
+        className="model-content relative bg-white w-full max-w-[340px] md:max-w-[400px] lg:max-w-[440px] xl:max-w-[480px] 2xl:max-w-[520px] 3xl:max-w-[560px] rounded-sm z-10 overflow-hidden"
       >
         {/* Close Button */}
         <ModelCloseButton closeModal={closeModal} />
@@ -32,7 +38,7 @@ function PaymentSuccessModalContent({
               id="payment-success-title"
               className="font-[Tenor_Sans] font-normal text-[#111111] text-center tracking-[4px] md:tracking-[5px] uppercase text-[14px] md:text-[16px] lg:text-[18px] xl:text-[20px] 2xl:text-[22px] 3xl:text-[24px] mb-7 md:mb-8"
             >
-              Payment Success
+              {title}
             </h2>
           </header>
 
@@ -56,11 +62,13 @@ function PaymentSuccessModalContent({
           {/* Success Text */}
           <div className="text-center mb-5 md:mb-6">
             <p className="font-[Tenor_Sans] font-normal text-[#111111] text-[14px] md:text-[15px] lg:text-[16px] xl:text-[17px] 2xl:text-[18px] 3xl:text-[19px] tracking-wide mb-1">
-              Your payment was success
+              {message}
             </p>
-            <p className="font-[Tenor_Sans] font-normal text-[#AAAAAA] text-[12px] md:text-[13px] lg:text-[14px] xl:text-[15px] 2xl:text-[16px] 3xl:text-[17px] tracking-wide">
-              Payment ID {paymentId}
-            </p>
+            {paymentId && (
+              <p className="font-[Tenor_Sans] font-normal text-[#AAAAAA] text-[12px] md:text-[13px] lg:text-[14px] xl:text-[15px] 2xl:text-[16px] 3xl:text-[17px] tracking-wide">
+                {idLabel} {paymentId}
+              </p>
+            )}
           </div>
 
           {/* Divider with Diamond */}
@@ -89,7 +97,7 @@ function PaymentSuccessModalContent({
                 <button
                   type="button"
                   key={r.id}
-                  onClick={() => setSelectedRating(r.id)}
+                  onClick={() => dispatch(setSelectedRating(r.id))}
                   role="radio"
                   aria-checked={selectedRating === r.id}
                   aria-label={`Rating option ${r.id}`}
@@ -128,9 +136,9 @@ function PaymentSuccessModalContent({
           <button
             onClick={handleSubmit}
             aria-label="Submit rating"
-            className="flex-1 bg-[#111111] hover:bg-[#DD8560] cursor-pointer transition-all duration-200  py-4 md:py-5"
+            className="flex-1 bg-[#111111] hover:bg-[#DD8560] cursor-pointer transition-all duration-200 py-4 md:py-5"
           >
-            <span className="font-[Tenor_Sans] font-normal text-white tracking-[3px] md:tracking-[4px] uppercase text-[12px] md:text-[13px] lg:text-[14px] xl:text-[15px] 2xl:text-[16px] 3xl:text-[17px] ">
+            <span className="font-[Tenor_Sans] font-normal text-white tracking-[3px] md:tracking-[4px] uppercase text-[12px] md:text-[13px] lg:text-[14px] xl:text-[15px] 2xl:text-[16px] 3xl:text-[17px]">
               Submit
             </span>
           </button>
@@ -140,7 +148,7 @@ function PaymentSuccessModalContent({
           <button
             onClick={handleBackToHome}
             aria-label="Back to home page"
-            className="flex-1 bg-white hover:bg-[#111111] hover:text-white cursor-pointer transition-all duration-200  py-4 md:py-5"
+            className="flex-1 bg-white hover:bg-[#111111] hover:text-white cursor-pointer transition-all duration-200 py-4 md:py-5"
           >
             <span className="font-[Tenor_Sans] font-normal tracking-[3px] md:tracking-[4px] uppercase text-[12px] md:text-[13px] lg:text-[14px] xl:text-[15px] 2xl:text-[16px] 3xl:text-[17px]">
               Back To Home
